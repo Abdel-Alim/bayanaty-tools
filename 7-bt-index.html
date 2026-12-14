@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أدوات بياناتي — منضّف إكسل وفاتورة وحاسبة تسعير وفُرصة للوظايف</title>
+<meta name="description" content="ثلاث أدوات عربية بتشتغل في المتصفح: تنضيف ملفات إكسل، فاتورة وعرض سعر PDF، وحاسبة تكلفة وتسعير. مجاني التجربة وبدون تسجيل.">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1c31'/%3E%3Cpath d='M8 22V10h4.5c3 0 4.5 1.4 4.5 3.6 0 1.6-.8 2.6-2 3.1 1.6.4 2.6 1.6 2.6 3.3 0 2.3-1.7 3.9-4.8 3.9H8z' fill='%2338d6e8'/%3E%3Crect x='21' y='10' width='3' height='12' rx='1.5' fill='%238bf3ff'/%3E%3C/svg%3E">
+<meta property="og:title" content="أدوات بياناتي — منضّف إكسل وفاتورة وحاسبة تسعير">
+<meta property="og:description" content="ثلاث أدوات عربية بتشتغل في المتصفح: تنضيف ملفات إكسل، فاتورة وعرض سعر PDF، وحاسبة تكلفة وتسعير. مجاني التجربة وبدون تسجيل.">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --navy:#071322; --navy2:#0b1c31; --card:#0f2138; --card2:#12263f;
+  --line:rgba(125,185,225,.16); --cyan:#38d6e8; --cyan2:#8bf3ff;
+  --text:#eaf3fa; --muted:#9db3c7; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  --r:18px; --max:1080px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; padding:0 0 24px;
+  background:var(--navy); color:var(--text);
+  font-family:"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+  line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+.glow{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 480px at 85% -8%,rgba(56,214,232,.16),transparent 62%),
+    radial-gradient(700px 420px at 10% 4%,rgba(56,214,232,.07),transparent 60%);
+}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 18px}
+h1,h2,h3{line-height:1.35;margin:0}
+a{color:inherit}
+b,strong{font-weight:700}
+::selection{background:rgba(56,214,232,.3)}
+
+/* ---------- header ---------- */
+.hdr{position:sticky;top:0;z-index:20;background:rgba(7,19,34,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hdr-in{display:flex;align-items:center;gap:12px;height:62px}
+.brand{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:18px;text-decoration:none;letter-spacing:.2px}
+.logo{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:var(--cyan);
+  background:linear-gradient(145deg,rgba(56,214,232,.22),rgba(56,214,232,.06));border:1px solid rgba(56,214,232,.35)}
+.badge{font-size:11px;font-weight:700;color:var(--cyan);border:1px solid rgba(56,214,232,.35);
+  border-radius:999px;padding:1px 8px;background:rgba(56,214,232,.08);line-height:1.7}
+.nav{display:none;gap:20px;margin-inline-start:auto;font-size:14px;color:var(--muted)}
+.nav a{text-decoration:none}
+.nav a:hover{color:var(--cyan2)}
+.hdr-in > .btn{margin-inline-start:auto}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(180deg,var(--cyan),#1fbfd2);color:#04202a;font-weight:800;
+  font-size:16px;padding:12px 20px;border-radius:12px;border:0;cursor:pointer;white-space:nowrap;
+  text-decoration:none;transition:transform .12s ease,box-shadow .12s ease;font-family:inherit;
+  box-shadow:0 8px 22px rgba(56,214,232,.22)}
+.btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(56,214,232,.3)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid rgba(125,185,225,.35);box-shadow:none;font-weight:700}
+.btn-ghost:hover{background:rgba(125,185,225,.08);box-shadow:none}
+.btn-sm{padding:8px 14px;font-size:14px;border-radius:10px}
+.btn-lg{padding:15px 28px;font-size:17px}
+.btn-full{width:100%}
+
+/* ---------- hero ---------- */
+.hero{padding:30px 0 6px}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--cyan);
+  border:1px solid rgba(56,214,232,.3);background:rgba(56,214,232,.07);border-radius:999px;padding:4px 12px}
+.hero h1{font-size:clamp(25px,4.6vw,38px);margin:14px 0 10px;font-weight:800;letter-spacing:-.2px}
+.hero .lead{color:var(--muted);font-size:16px;max-width:70ch;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:rgba(125,185,225,.05)}
+.chip b{color:var(--text);font-weight:700}
+
+/* ---------- cards / sections ---------- */
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+  border-radius:var(--r);padding:18px;margin:16px 0;box-shadow:0 18px 40px rgba(0,0,0,.22)}
+.card-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.card-h h2,.card-h h3{font-size:19px;font-weight:800}
+.card-h .muted{color:var(--muted);font-size:13.5px;margin:0}
+.muted{color:var(--muted)}
+.sub{font-size:14px;color:var(--muted);margin:6px 0 0}
+.panel{background:rgba(7,19,34,.55);border:1px solid var(--line);border-radius:14px;padding:14px}
+.panel + .panel{margin-top:12px}
+.panel h3{font-size:15px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.panel h3 .n{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;font-size:12px;
+  background:rgba(56,214,232,.14);color:var(--cyan);border:1px solid rgba(56,214,232,.3)}
+
+/* ---------- form ---------- */
+.field{display:block;margin-bottom:10px}
+.lbl{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.inp,.sel,.txt{width:100%;background:rgba(7,19,34,.75);border:1px solid rgba(125,185,225,.22);color:var(--text);
+  border-radius:11px;padding:10px 12px;font-size:15px;font-family:inherit;line-height:1.5;transition:border-color .12s}
+.inp:focus,.sel:focus,.txt:focus{outline:0;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,214,232,.12)}
+.txt{min-height:70px;resize:vertical}
+.inp::placeholder,.txt::placeholder{color:#5f7a92}
+.sel{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(0% + 14px) 50%,calc(0% + 19px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-left:32px}
+.hint{font-size:12px;color:#7d95aa;margin-top:4px}
+.row2{display:grid;grid-template-columns:1fr;gap:0 12px}
+.row3{display:grid;grid-template-columns:1fr;gap:0 12px}
+.check{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;
+  background:rgba(7,19,34,.45);font-size:14px;cursor:pointer;margin-bottom:8px}
+.check input{margin:5px 0 0;accent-color:var(--cyan);width:17px;height:17px;flex:0 0 auto}
+.check span{color:var(--text)}
+.check small{display:block;color:var(--muted);font-size:12px;line-height:1.5}
+.opts{display:grid;grid-template-columns:1fr;gap:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.toolbar .btn{flex:1 1 160px}
+
+/* ---------- drop zone ---------- */
+.drop{display:grid;place-items:center;text-align:center;gap:6px;padding:26px 18px;border-radius:16px;
+  border:2px dashed rgba(56,214,232,.35);background:rgba(56,214,232,.05);cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--cyan);background:rgba(56,214,232,.11)}
+.drop svg{color:var(--cyan)}
+.drop b{font-size:16px}
+.drop small{color:var(--muted);font-size:13px}
+
+/* ---------- kpis ---------- */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.kpi{background:rgba(7,19,34,.6);border:1px solid var(--line);border-radius:13px;padding:11px 13px}
+.kpi span{display:block;font-size:12px;color:var(--muted)}
+.kpi b{display:block;font-size:20px;font-weight:800;margin-top:2px;letter-spacing:-.3px}
+.kpi.ok b{color:var(--ok)} .kpi.warn b{color:var(--warn)} .kpi.cy b{color:var(--cyan)}
+
+/* ---------- table ---------- */
+.scroll{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:12px;background:rgba(7,19,34,.6)}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;white-space:nowrap}
+table.tbl th,table.tbl td{padding:7px 10px;border-bottom:1px solid rgba(125,185,225,.1);text-align:right;vertical-align:top}
+table.tbl th{position:sticky;top:0;background:#0d2036;color:var(--cyan2);font-weight:700;font-size:12.5px;z-index:1}
+table.tbl tbody tr:hover{background:rgba(56,214,232,.05)}
+table.tbl td.num{font-variant-numeric:tabular-nums;color:#cfe6f5}
+table.tbl td.old{color:var(--bad);text-decoration:line-through;opacity:.85}
+table.tbl td.new{color:var(--ok)}
+.tbl-wrap{margin-top:12px}
+
+/* ---------- notes / alerts ---------- */
+.note{display:flex;gap:9px;align-items:flex-start;border-radius:12px;padding:11px 13px;font-size:13.5px;
+  border:1px solid rgba(56,214,232,.25);background:rgba(56,214,232,.07);color:#cfeaf5;margin-top:12px}
+.note.warn{border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.08);color:#fde9b8}
+.note.bad{border-color:rgba(248,113,113,.32);background:rgba(248,113,113,.08);color:#ffd5d5}
+.note.ok{border-color:rgba(74,222,128,.3);background:rgba(74,222,128,.08);color:#c9f7d8}
+.note b{color:#fff}
+.lock-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--warn);
+  border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.08);border-radius:999px;padding:3px 10px}
+
+/* ---------- steps ---------- */
+.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:11px}
+.steps li{counter-increment:s;position:relative;padding-inline-start:42px;color:#d6e6f2;font-size:14.5px}
+.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:1px;width:28px;height:28px;border-radius:9px;
+  display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--cyan);
+  background:rgba(56,214,232,.12);border:1px solid rgba(56,214,232,.3)}
+.steps li b{color:#fff}
+
+/* ---------- buy ---------- */
+.buy{position:relative;overflow:hidden}
+.buy::after{content:"";position:absolute;inset-inline-end:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(56,214,232,.18),transparent 70%);pointer-events:none}
+.buy-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.price{display:flex;align-items:baseline;gap:8px;margin:2px 0 6px}
+.price b{font-size:34px;font-weight:800;letter-spacing:-1px;color:#fff}
+.price span{color:var(--muted);font-size:14px}
+.ticks{list-style:none;padding:0;margin:0;display:grid;gap:7px;font-size:14px}
+.ticks li{position:relative;padding-inline-start:24px;color:#d6e6f2}
+.ticks li::before{content:"✓";position:absolute;inset-inline-start:0;color:var(--ok);font-weight:800}
+.lic-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lic-form .inp{flex:1 1 190px;letter-spacing:1px;text-transform:uppercase}
+.lic-msg{font-size:13px;margin-top:7px;min-height:20px}
+.lic-msg.ok{color:var(--ok)} .lic-msg.bad{color:var(--bad)}
+.pay-box{background:rgba(7,19,34,.6);border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:12px}
+.pay-box .wallet{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:20px;font-weight:800;letter-spacing:1px;color:var(--cyan2);direction:ltr;font-variant-numeric:tabular-nums}
+.pay-box small{color:var(--muted);font-size:12.5px;display:block}
+.pay-steps{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:13.5px;color:#d6e6f2}
+.pay-steps li{position:relative;padding-inline-start:18px}
+.pay-steps li::before{content:"•";position:absolute;inset-inline-start:4px;color:var(--cyan)}
+
+/* ---------- footer ---------- */
+.foot{border-top:1px solid var(--line);margin-top:26px;padding-top:18px}
+.foot-links{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:var(--muted)}
+.foot-links a{text-decoration:none}
+.foot-links a:hover{color:var(--cyan2)}
+.foot-p{font-size:12.5px;color:#6d869c;margin:10px 0 0}
+
+/* ---------- utilities ---------- */
+[hidden]{display:none !important}
+.ltr{direction:ltr;unicode-bidi:embed}
+.center{text-align:center}
+.mt{margin-top:12px} .mt0{margin-top:0} .mb0{margin-bottom:0}
+
+@media(min-width:620px){
+  .row2{grid-template-columns:1fr 1fr}
+  .row3{grid-template-columns:1fr 1fr 1fr}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .opts{grid-template-columns:1fr 1fr}
+}
+@media(min-width:820px){
+  .nav{display:flex}
+  .card{padding:24px}
+  .buy-grid{grid-template-columns:1.15fr .85fr}
+}
+@media print{
+  .hdr,.foot,.nav,.glow,.no-print,.hero{display:none !important}
+  body{background:#fff;color:#000}
+}
+
+</style>
+</head>
+<body data-product="index">
+<script>
+/* بياناتي — تفعيل النسخة الكاملة. الكود بيتفحص في المتصفح، مفيش أي اتصال بسيرفر. */
+(function () {
+  function cyrb53(str, seed) {
+    seed = seed || 0;
+    var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for (var i = 0, ch; i < str.length; i++) {
+      ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097152 & h2) + h1;
+  }
+  var product = document.body.getAttribute('data-product') || '';
+  var KEY = 'bayanaty_lic_' + product;
+  var mem = false;
+
+  function store(v) {
+    try { localStorage.setItem(KEY, v); } catch (e) {}
+  }
+  function read() {
+    try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; }
+  }
+
+  window.BAY = {
+    product: product,
+    unlocked: function () { return mem || read(); },
+    normalize: function (raw) {
+      var c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (c.length === 11 && c.slice(0, 3) === 'BAY') c = c.slice(3);
+      return c;
+    },
+    check: function (raw) {
+      var code = window.BAY.normalize(raw);
+      if (code.length !== 8) return false;
+      return cyrb53('bayanaty|' + product + '|' + code) % 65536 === 0;
+    },
+    activate: function (raw) {
+      if (!window.BAY.check(raw)) return false;
+      mem = true;
+      store('1');
+      return true;
+    },
+    /* عدد الاستخدامات المجانية المتاحة قبل التفعيل */
+    freeUsed: function () {
+      try { return parseInt(localStorage.getItem('bayanaty_used_' + product) || '0', 10) || 0; } catch (e) { return 0; }
+    },
+    freeAdd: function () {
+      try { localStorage.setItem('bayanaty_used_' + product, String(window.BAY.freeUsed() + 1)); } catch (e) {}
+    }
+  };
+
+  /* ربط صندوق التفعيل الموجود في كل صفحة */
+  document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('licForm');
+    var input = document.getElementById('licCode');
+    var msg = document.getElementById('licMsg');
+    function paint() {
+      var on = window.BAY.unlocked();
+      document.body.classList.toggle('is-pro', on);
+      if (msg) {
+        msg.className = 'lic-msg ' + (on ? 'ok' : '');
+        msg.textContent = on ? 'النسخة الكاملة مفعّلة على المتصفح ده.' : '';
+      }
+      document.querySelectorAll('[data-pro-only]').forEach(function (el) {
+        el.hidden = on ? false : true;
+      });
+      document.querySelectorAll('[data-locked-only]').forEach(function (el) {
+        el.hidden = on ? true : false;
+      });
+      document.dispatchEvent(new CustomEvent('bay:lic'));
+    }
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (window.BAY.activate(input.value)) {
+          input.value = '';
+          paint();
+        } else if (msg) {
+          msg.className = 'lic-msg bad';
+          msg.textContent = 'الكود مش صح. راجع الكود اللي وصلك على الإيميل، أو ابعته على abdelalimw211@gmail.com.';
+        }
+      });
+    }
+    paint();
+  });
+})();
+
+</script>
+<div class="glow"></div>
+<header class="hdr"><div class="wrap hdr-in">
+  <a class="brand" href="https://bayanaty-shop.deed.page/"><span class="logo" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M9 9v12"/></svg>
+  </span>بياناتي<span class="badge">أدوات</span></a>
+  <nav class="nav">
+    <a href="https://bayanaty-shop.deed.page/">المتجر</a>
+    <a href="#tools">الأدوات</a>
+    <a href="#buy">الدفع والتسليم</a>
+  </nav>
+  <a class="btn btn-sm" href="#buy">اشتري</a>
+</div></header>
+<style>
+.tools{display:grid;grid-template-columns:1fr;gap:14px}
+.tool-card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--r);
+  padding:20px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;text-decoration:none;transition:.15s}
+.tool-card:hover{border-color:rgba(56,214,232,.4);transform:translateY(-2px)}
+.tool-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;color:var(--cyan);
+  background:rgba(56,214,232,.1);border:1px solid rgba(56,214,232,.3)}
+.tool-card h3{font-size:19px;font-weight:800;margin-top:4px}
+.tool-card p{margin:0;font-size:14px;color:var(--muted);line-height:1.7}
+.tool-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:12px}
+.tool-meta b{font-size:18px;color:#fff}
+.tool-meta b small{font-size:12px;color:var(--muted);font-weight:600}
+.tool-go{font-size:13.5px;font-weight:800;color:var(--cyan2);display:inline-flex;align-items:center;gap:6px}
+.points{display:grid;grid-template-columns:1fr;gap:12px}
+.point{display:flex;gap:11px;align-items:flex-start;font-size:14px;color:#d6e6f2}
+.point svg{flex:0 0 auto;color:var(--cyan);margin-top:3px}
+.point b{color:#fff}
+@media(min-width:720px){.tools{grid-template-columns:1fr 1fr}.points{grid-template-columns:1fr 1fr 1fr}}
+@media(min-width:1000px){.tools{grid-template-columns:repeat(4,1fr)}}
+</style>
+
+<main class="wrap">
+
+<section class="hero">
+  <span class="eyebrow">أدوات بياناتي · مجاني التجربة</span>
+  <h1>أدوات صغيرة بتخلّص شغل الإكسل والفواتير والتسعير والتقديم على الوظايف</h1>
+  <p class="lead">أربع أدوات بتفتح من اللينك وتشتغل في متصفحك من غير تسجيل دخول: تنضّف ملف إكسل، تعمل فاتورة أو عرض سعر PDF، تحسب تكلفة منتجك وسعره، وتكتب لك خطاب تقديم مخصّص لكل وظيفة. ملفاتك وبياناتك مش بتطلع من جهازك.</p>
+  <div class="chips">
+    <span class="chip">بدون تسجيل</span>
+    <span class="chip">بدون رفع لأي سيرفر</span>
+    <span class="chip">عربي <b>RTL</b></span>
+    <span class="chip">مجاني التجربة</span>
+  </div>
+</section>
+
+<section class="tools" id="tools">
+  <a class="tool-card" href="cleaner.html">
+    <span class="tool-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h10M4 19h7"/><path d="M17 14l4 4m0-4-4 4"/></svg></span>
+    <h3>منضّف بيانات إكسل</h3>
+    <p>ارفع ملف xlsx أو CSV: يشيل الصفوف الفاضية والمكررة، يوحّد الأرقام والتواريخ، ويقص الفراغات — وتنزّل الملف نضيف مع سجل تغييرات.</p>
+    <div class="tool-meta"><b>149 <small>ج.م</small></b><span class="tool-go">افتح الأداة ←</span></div>
+  </a>
+  <a class="tool-card" href="invoice.html">
+    <span class="tool-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h6M9 16h4"/></svg></span>
+    <h3>مولّد فاتورة وعرض سعر</h3>
+    <p>فورم بسيط للبنود والضريبة والخصم، وحساب تلقائي، ومعاينة عربية — وتنزيل PDF جاهز للطباعة أو الإرسال، مع المبلغ بالحروف.</p>
+    <div class="tool-meta"><b>199 <small>ج.م</small></b><span class="tool-go">افتح الأداة ←</span></div>
+  </a>
+  <a class="tool-card" href="pricing.html">
+    <span class="tool-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16"/><path d="M8 15l4-5 3 3 4-6"/></svg></span>
+    <h3>حاسبة تكلفة وتسعير</h3>
+    <p>احسب تكلفة الوحدة الحقيقية (خامات، شغل، هالك، مصاريف ثابتة) واطلع سعر البيع والجملة والتاجر، مع تنبيه لو الهامش قل.</p>
+    <div class="tool-meta"><b>149 <small>ج.م</small></b><span class="tool-go">افتح الأداة ←</span></div>
+  </a>
+  <a class="tool-card" href="https://abdel-alim.github.io/forsa/" target="_blank" rel="noopener">
+    <span class="tool-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h6M9 15h4"/><path d="M15.5 8.5h2.5"/></svg></span>
+    <h3>فُرصة — أداة التقديم على الوظايف <span class="badge">جديد</span></h3>
+    <p>الصق إعلان الوظيفة: تطلع لك نسبة تطابق سيرتك معاه، وخطاب تقديم مخصّص بالعربي والإنجليزي، ورسالة قصيرة، ومتابعة لكل تقديم مع تنبيه لو مردوش.</p>
+    <div class="tool-meta"><b>199 <small>ج.م</small></b><span class="tool-go">افتح الأداة ←</span></div>
+  </a>
+</section>
+
+<section class="card">
+  <div class="card-h"><h2>ليه أدوات بياناتي</h2></div>
+  <div class="points">
+    <div class="point"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z"/></svg><span><b>ملفاتك عندك.</b> كل الحسابات بتحصل جوّه المتصفح، ومفيش أي كود بيبعت ملف أو بيانات لأي سيرفر.</span></div>
+    <div class="point"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/></svg><span><b>من غير حساب.</b> تفتح اللينك وتشتغل على طول، من الموبايل أو الكمبيوتر.</span></div>
+    <div class="point"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span><b>عربي صح.</b> واجهة عربية وملفات RTL، والفواتير بتطلع عربي سليم من المتصفح.</span></div>
+  </div>
+</section>
+
+<section class="card buy">
+  <div class="buy-grid">
+    <div>
+      <span class="eyebrow">الدفع والتسليم</span>
+      <h2 style="margin-top:10px;font-size:22px">كل أداة بتتجرّب مجانًا، والنسخة الكاملة بكود</h2>
+      <p class="sub">اشتري من المتجر مباشرة، أو حوّل على فودافون كاش وابعت صورة التحويل على الإيميل abdelalimw211@gmail.com — بيوصلك كود التفعيل على نفس الإيميل، وتكتبه في الأداة وبتتفك على متصفحك.</p>
+      <ul class="ticks">
+        <li>الدفع تحويل فودافون كاش (0104 267 8100)</li>
+        <li>الكود بيوصل على الإيميل بعد تأكيد التحويل</li>
+        <li>دفعة واحدة، مش اشتراك</li>
+      </ul>
+    </div>
+    <div>
+      <div class="pay-box">
+        <small>تحويل فودافون كاش — أو اشتري من المتجر</small>
+        <div class="wallet ltr">0104 267 8100</div>
+        <a class="btn btn-full mt" href="https://bayanaty-shop.deed.page/" target="_blank" rel="noopener">اشتري من المتجر</a>
+        <p class="hint mb0" style="text-align:center">أي سؤال: <a href="mailto:abdelalimw211@gmail.com" style="color:var(--cyan2)">abdelalimw211@gmail.com</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div class="foot-links">
+    <a href="cleaner.html">منضّف إكسل</a>
+    <a href="invoice.html">مولّد فاتورة وعرض سعر</a>
+    <a href="pricing.html">حاسبة تكلفة وتسعير</a>
+    <a href="https://bayanaty-shop.deed.page/">المتجر</a>
+    <a href="https://bayanaty-shop.deed.page/payment.html">الدفع والتسليم</a>
+  </div>
+  <p class="foot-p">© بياناتي — أدوات بتشتغل في متصفحك. مفيش تسجيل دخول، ومفيش أي ملف بيطلع من جهازك.</p>
+</div></footer>
+</body>
+</html>
