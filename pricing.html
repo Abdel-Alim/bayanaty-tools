@@ -782,6 +782,7 @@ table.tbl td.new{color:var(--ok)}
       document.body.classList.add('is-pro');
       document.querySelectorAll('[data-pro-only]').forEach(function (el) { el.hidden = false; });
       document.querySelectorAll('[data-locked-only]').forEach(function (el) { el.hidden = true; });
+      var gn = $('#gateNote'); if (gn) gn.hidden = true;
       paint();
     } else {
       box.className = 'lic-msg bad';
