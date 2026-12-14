@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منضّف بيانات إكسل — بياناتي</title>
+<meta name="description" content="نظّف ملف إكسل أو CSV في المتصفح: شيل الصفوف الفاضية والمكررة، وحّد الأرقام والتواريخ، قص الفراغات، ونزّل الملف نضيف. ملفك مش بيطلع من جهازك.">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1c31'/%3E%3Cpath d='M8 22V10h4.5c3 0 4.5 1.4 4.5 3.6 0 1.6-.8 2.6-2 3.1 1.6.4 2.6 1.6 2.6 3.3 0 2.3-1.7 3.9-4.8 3.9H8z' fill='%2338d6e8'/%3E%3Crect x='21' y='10' width='3' height='12' rx='1.5' fill='%238bf3ff'/%3E%3C/svg%3E">
+<meta property="og:title" content="منضّف بيانات إكسل — بياناتي">
+<meta property="og:description" content="نظّف ملف إكسل أو CSV في المتصفح: شيل الصفوف الفاضية والمكررة، وحّد الأرقام والتواريخ، قص الفراغات، ونزّل الملف نضيف. ملفك مش بيطلع من جهازك.">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --navy:#071322; --navy2:#0b1c31; --card:#0f2138; --card2:#12263f;
+  --line:rgba(125,185,225,.16); --cyan:#38d6e8; --cyan2:#8bf3ff;
+  --text:#eaf3fa; --muted:#9db3c7; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  --r:18px; --max:1080px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; padding:0 0 24px;
+  background:var(--navy); color:var(--text);
+  font-family:"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+  line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+.glow{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 480px at 85% -8%,rgba(56,214,232,.16),transparent 62%),
+    radial-gradient(700px 420px at 10% 4%,rgba(56,214,232,.07),transparent 60%);
+}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 18px}
+h1,h2,h3{line-height:1.35;margin:0}
+a{color:inherit}
+b,strong{font-weight:700}
+::selection{background:rgba(56,214,232,.3)}
+
+/* ---------- header ---------- */
+.hdr{position:sticky;top:0;z-index:20;background:rgba(7,19,34,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hdr-in{display:flex;align-items:center;gap:12px;height:62px}
+.brand{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:18px;text-decoration:none;letter-spacing:.2px}
+.logo{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:var(--cyan);
+  background:linear-gradient(145deg,rgba(56,214,232,.22),rgba(56,214,232,.06));border:1px solid rgba(56,214,232,.35)}
+.badge{font-size:11px;font-weight:700;color:var(--cyan);border:1px solid rgba(56,214,232,.35);
+  border-radius:999px;padding:1px 8px;background:rgba(56,214,232,.08);line-height:1.7}
+.nav{display:none;gap:20px;margin-inline-start:auto;font-size:14px;color:var(--muted)}
+.nav a{text-decoration:none}
+.nav a:hover{color:var(--cyan2)}
+.hdr-in > .btn{margin-inline-start:auto}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(180deg,var(--cyan),#1fbfd2);color:#04202a;font-weight:800;
+  font-size:16px;padding:12px 20px;border-radius:12px;border:0;cursor:pointer;white-space:nowrap;
+  text-decoration:none;transition:transform .12s ease,box-shadow .12s ease;font-family:inherit;
+  box-shadow:0 8px 22px rgba(56,214,232,.22)}
+.btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(56,214,232,.3)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid rgba(125,185,225,.35);box-shadow:none;font-weight:700}
+.btn-ghost:hover{background:rgba(125,185,225,.08);box-shadow:none}
+.btn-sm{padding:8px 14px;font-size:14px;border-radius:10px}
+.btn-lg{padding:15px 28px;font-size:17px}
+.btn-full{width:100%}
+
+/* ---------- hero ---------- */
+.hero{padding:30px 0 6px}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--cyan);
+  border:1px solid rgba(56,214,232,.3);background:rgba(56,214,232,.07);border-radius:999px;padding:4px 12px}
+.hero h1{font-size:clamp(25px,4.6vw,38px);margin:14px 0 10px;font-weight:800;letter-spacing:-.2px}
+.hero .lead{color:var(--muted);font-size:16px;max-width:70ch;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:rgba(125,185,225,.05)}
+.chip b{color:var(--text);font-weight:700}
+
+/* ---------- cards / sections ---------- */
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+  border-radius:var(--r);padding:18px;margin:16px 0;box-shadow:0 18px 40px rgba(0,0,0,.22)}
+.card-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.card-h h2,.card-h h3{font-size:19px;font-weight:800}
+.card-h .muted{color:var(--muted);font-size:13.5px;margin:0}
+.muted{color:var(--muted)}
+.sub{font-size:14px;color:var(--muted);margin:6px 0 0}
+.panel{background:rgba(7,19,34,.55);border:1px solid var(--line);border-radius:14px;padding:14px}
+.panel + .panel{margin-top:12px}
+.panel h3{font-size:15px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.panel h3 .n{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;font-size:12px;
+  background:rgba(56,214,232,.14);color:var(--cyan);border:1px solid rgba(56,214,232,.3)}
+
+/* ---------- form ---------- */
+.field{display:block;margin-bottom:10px}
+.lbl{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.inp,.sel,.txt{width:100%;background:rgba(7,19,34,.75);border:1px solid rgba(125,185,225,.22);color:var(--text);
+  border-radius:11px;padding:10px 12px;font-size:15px;font-family:inherit;line-height:1.5;transition:border-color .12s}
+.inp:focus,.sel:focus,.txt:focus{outline:0;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,214,232,.12)}
+.txt{min-height:70px;resize:vertical}
+.inp::placeholder,.txt::placeholder{color:#5f7a92}
+.sel{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(0% + 14px) 50%,calc(0% + 19px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-left:32px}
+.hint{font-size:12px;color:#7d95aa;margin-top:4px}
+.row2{display:grid;grid-template-columns:1fr;gap:0 12px}
+.row3{display:grid;grid-template-columns:1fr;gap:0 12px}
+.check{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;
+  background:rgba(7,19,34,.45);font-size:14px;cursor:pointer;margin-bottom:8px}
+.check input{margin:5px 0 0;accent-color:var(--cyan);width:17px;height:17px;flex:0 0 auto}
+.check span{color:var(--text)}
+.check small{display:block;color:var(--muted);font-size:12px;line-height:1.5}
+.opts{display:grid;grid-template-columns:1fr;gap:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.toolbar .btn{flex:1 1 160px}
+
+/* ---------- drop zone ---------- */
+.drop{display:grid;place-items:center;text-align:center;gap:6px;padding:26px 18px;border-radius:16px;
+  border:2px dashed rgba(56,214,232,.35);background:rgba(56,214,232,.05);cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--cyan);background:rgba(56,214,232,.11)}
+.drop svg{color:var(--cyan)}
+.drop b{font-size:16px}
+.drop small{color:var(--muted);font-size:13px}
+
+/* ---------- kpis ---------- */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.kpi{background:rgba(7,19,34,.6);border:1px solid var(--line);border-radius:13px;padding:11px 13px}
+.kpi span{display:block;font-size:12px;color:var(--muted)}
+.kpi b{display:block;font-size:20px;font-weight:800;margin-top:2px;letter-spacing:-.3px}
+.kpi.ok b{color:var(--ok)} .kpi.warn b{color:var(--warn)} .kpi.cy b{color:var(--cyan)}
+
+/* ---------- table ---------- */
+.scroll{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:12px;background:rgba(7,19,34,.6)}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;white-space:nowrap}
+table.tbl th,table.tbl td{padding:7px 10px;border-bottom:1px solid rgba(125,185,225,.1);text-align:right;vertical-align:top}
+table.tbl th{position:sticky;top:0;background:#0d2036;color:var(--cyan2);font-weight:700;font-size:12.5px;z-index:1}
+table.tbl tbody tr:hover{background:rgba(56,214,232,.05)}
+table.tbl td.num{font-variant-numeric:tabular-nums;color:#cfe6f5}
+table.tbl td.old{color:var(--bad);text-decoration:line-through;opacity:.85}
+table.tbl td.new{color:var(--ok)}
+.tbl-wrap{margin-top:12px}
+
+/* ---------- notes / alerts ---------- */
+.note{display:flex;gap:9px;align-items:flex-start;border-radius:12px;padding:11px 13px;font-size:13.5px;
+  border:1px solid rgba(56,214,232,.25);background:rgba(56,214,232,.07);color:#cfeaf5;margin-top:12px}
+.note.warn{border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.08);color:#fde9b8}
+.note.bad{border-color:rgba(248,113,113,.32);background:rgba(248,113,113,.08);color:#ffd5d5}
+.note.ok{border-color:rgba(74,222,128,.3);background:rgba(74,222,128,.08);color:#c9f7d8}
+.note b{color:#fff}
+.lock-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--warn);
+  border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.08);border-radius:999px;padding:3px 10px}
+
+/* ---------- steps ---------- */
+.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:11px}
+.steps li{counter-increment:s;position:relative;padding-inline-start:42px;color:#d6e6f2;font-size:14.5px}
+.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:1px;width:28px;height:28px;border-radius:9px;
+  display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--cyan);
+  background:rgba(56,214,232,.12);border:1px solid rgba(56,214,232,.3)}
+.steps li b{color:#fff}
+
+/* ---------- buy ---------- */
+.buy{position:relative;overflow:hidden}
+.buy::after{content:"";position:absolute;inset-inline-end:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(56,214,232,.18),transparent 70%);pointer-events:none}
+.buy-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.price{display:flex;align-items:baseline;gap:8px;margin:2px 0 6px}
+.price b{font-size:34px;font-weight:800;letter-spacing:-1px;color:#fff}
+.price span{color:var(--muted);font-size:14px}
+.ticks{list-style:none;padding:0;margin:0;display:grid;gap:7px;font-size:14px}
+.ticks li{position:relative;padding-inline-start:24px;color:#d6e6f2}
+.ticks li::before{content:"✓";position:absolute;inset-inline-start:0;color:var(--ok);font-weight:800}
+.lic-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lic-form .inp{flex:1 1 190px;letter-spacing:1px;text-transform:uppercase}
+.lic-msg{font-size:13px;margin-top:7px;min-height:20px}
+.lic-msg.ok{color:var(--ok)} .lic-msg.bad{color:var(--bad)}
+.pay-box{background:rgba(7,19,34,.6);border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:12px}
+.pay-box .wallet{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:20px;font-weight:800;letter-spacing:1px;color:var(--cyan2);direction:ltr;font-variant-numeric:tabular-nums}
+.pay-box small{color:var(--muted);font-size:12.5px;display:block}
+.pay-steps{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:13.5px;color:#d6e6f2}
+.pay-steps li{position:relative;padding-inline-start:18px}
+.pay-steps li::before{content:"•";position:absolute;inset-inline-start:4px;color:var(--cyan)}
+
+/* ---------- footer ---------- */
+.foot{border-top:1px solid var(--line);margin-top:26px;padding-top:18px}
+.foot-links{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:var(--muted)}
+.foot-links a{text-decoration:none}
+.foot-links a:hover{color:var(--cyan2)}
+.foot-p{font-size:12.5px;color:#6d869c;margin:10px 0 0}
+
+/* ---------- utilities ---------- */
+[hidden]{display:none !important}
+.ltr{direction:ltr;unicode-bidi:embed}
+.center{text-align:center}
+.mt{margin-top:12px} .mt0{margin-top:0} .mb0{margin-bottom:0}
+
+@media(min-width:620px){
+  .row2{grid-template-columns:1fr 1fr}
+  .row3{grid-template-columns:1fr 1fr 1fr}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .opts{grid-template-columns:1fr 1fr}
+}
+@media(min-width:820px){
+  .nav{display:flex}
+  .card{padding:24px}
+  .buy-grid{grid-template-columns:1.15fr .85fr}
+}
+@media print{
+  .hdr,.foot,.nav,.glow,.no-print,.hero{display:none !important}
+  body{background:#fff;color:#000}
+}
+
+</style>
+</head>
+<body data-product="cleaner">
+<script>
+/* بياناتي — تفعيل النسخة الكاملة. الكود بيتفحص في المتصفح، مفيش أي اتصال بسيرفر. */
+(function () {
+  function cyrb53(str, seed) {
+    seed = seed || 0;
+    var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for (var i = 0, ch; i < str.length; i++) {
+      ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097152 & h2) + h1;
+  }
+  var product = document.body.getAttribute('data-product') || '';
+  var KEY = 'bayanaty_lic_' + product;
+  var mem = false;
+
+  function store(v) {
+    try { localStorage.setItem(KEY, v); } catch (e) {}
+  }
+  function read() {
+    try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; }
+  }
+
+  window.BAY = {
+    product: product,
+    unlocked: function () { return mem || read(); },
+    normalize: function (raw) {
+      var c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (c.length === 11 && c.slice(0, 3) === 'BAY') c = c.slice(3);
+      return c;
+    },
+    check: function (raw) {
+      var code = window.BAY.normalize(raw);
+      if (code.length !== 8) return false;
+      return cyrb53('bayanaty|' + product + '|' + code) % 65536 === 0;
+    },
+    activate: function (raw) {
+      if (!window.BAY.check(raw)) return false;
+      mem = true;
+      store('1');
+      return true;
+    },
+    /* عدد الاستخدامات المجانية المتاحة قبل التفعيل */
+    freeUsed: function () {
+      try { return parseInt(localStorage.getItem('bayanaty_used_' + product) || '0', 10) || 0; } catch (e) { return 0; }
+    },
+    freeAdd: function () {
+      try { localStorage.setItem('bayanaty_used_' + product, String(window.BAY.freeUsed() + 1)); } catch (e) {}
+    }
+  };
+
+  /* ربط صندوق التفعيل الموجود في كل صفحة */
+  document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('licForm');
+    var input = document.getElementById('licCode');
+    var msg = document.getElementById('licMsg');
+    function paint() {
+      var on = window.BAY.unlocked();
+      document.body.classList.toggle('is-pro', on);
+      if (msg) {
+        msg.className = 'lic-msg ' + (on ? 'ok' : '');
+        msg.textContent = on ? 'النسخة الكاملة مفعّلة على المتصفح ده.' : '';
+      }
+      document.querySelectorAll('[data-pro-only]').forEach(function (el) {
+        el.hidden = on ? false : true;
+      });
+      document.querySelectorAll('[data-locked-only]').forEach(function (el) {
+        el.hidden = on ? true : false;
+      });
+      document.dispatchEvent(new CustomEvent('bay:lic'));
+    }
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (window.BAY.activate(input.value)) {
+          input.value = '';
+          paint();
+        } else if (msg) {
+          msg.className = 'lic-msg bad';
+          msg.textContent = 'الكود مش صح. راجع الكود اللي وصلك على الإيميل، أو ابعته على abdelalimw211@gmail.com.';
+        }
+      });
+    }
+    paint();
+  });
+})();
+
+</script>
+<div class="glow"></div>
+<header class="hdr"><div class="wrap hdr-in">
+  <a class="brand" href="https://bayanaty-shop.deed.page/"><span class="logo" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M9 9v12"/></svg>
+  </span>بياناتي<span class="badge">أدوات</span></a>
+  <nav class="nav">
+    <a href="https://bayanaty-shop.deed.page/">المتجر</a>
+    <a href="#how">إزاي تستخدمها</a>
+    <a href="#buy">النسخة الكاملة</a>
+  </nav>
+  <a class="btn btn-sm" href="#buy">اشتري</a>
+</div></header>
+<main class="wrap">
+
+<section class="hero">
+  <span class="eyebrow">مجاني التجربة · بيشتغل في المتصفح</span>
+  <h1>نضّف ملف الإكسل قبل ما تشتغل عليه</h1>
+  <p class="lead">ارفع ملف xlsx أو CSV، والأداة تشيل الصفوف الفاضية والمكررة، توحّد صيغة الأرقام والتواريخ، وتقص الفراغات الزايدة — وتنزّل الملف نضيف. الملف بيتقرا وبيتنضّف جوّه متصفحك، ومش بيطلع من جهازك ولا بيتسجّل على أي سيرفر.</p>
+  <div class="chips">
+    <span class="chip">بدون تسجيل دخول</span>
+    <span class="chip">بدون رفع لأي سيرفر</span>
+    <span class="chip">xlsx · xls · csv</span>
+    <span class="chip">سجل تغييرات <b>قبل/بعد</b></span>
+  </div>
+</section>
+
+<section class="card no-print">
+  <div class="card-h">
+    <h2>1. ارفع الملف</h2>
+    <span class="muted" id="fileInfo"></span>
+  </div>
+  <div class="drop" id="drop" role="button" tabindex="0" aria-label="اختر ملف إكسل أو CSV">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+    <b>اسحب الملف هنا أو اضغط للاختيار</b>
+    <small>لحد ٢٠ ميجا · أول ورقة في الملف بتتقرا، وتقدر تغيّرها بعد كده</small>
+  </div>
+  <input type="file" id="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+  <div class="toolbar">
+    <button type="button" class="btn btn-ghost btn-sm" id="sample">جرّب بملف مثال (من غير ما ترفع حاجة)</button>
+  </div>
+  <div class="field mt" id="sheetRow" hidden>
+    <label class="lbl" for="sheet">الورقة اللي هنشتغل عليها</label>
+    <select class="sel" id="sheet"></select>
+  </div>
+</section>
+
+<section class="card no-print" id="optsCard" hidden>
+  <div class="card-h"><h2>2. اختار التنضيف</h2><span class="muted">كل حاجة متشال عليها علامة مش هتتنفّذ</span></div>
+  <div class="opts">
+    <label class="check"><input type="checkbox" id="oEmpty" checked><span>شيل الصفوف الفاضية<small>الصف اللي كل خلاياه فاضية بيتشال خلاص</small></span></label>
+    <label class="check"><input type="checkbox" id="oDup" checked><span>شيل الصفوف المكررة<small>بيسيب أول نسخة، وبعد التنضيف والتوحيد</small></span></label>
+    <label class="check"><input type="checkbox" id="oNum" checked><span>توحيد الأرقام<small>«١٢٠٠» تبقى 1200، و«2,500.00 ج.م» تبقى 2500</small></span></label>
+    <label class="check"><input type="checkbox" id="oDate" checked><span>توحيد التواريخ<small>12/03/2026 و 2026-03-12 يبقوا صيغة واحدة</small></span></label>
+    <label class="check"><input type="checkbox" id="oTrim" checked><span>قص الفراغات<small>فراغات البداية والنهاية والمسافات المكررة</small></span></label>
+    <label class="check"><input type="checkbox" id="oDigits" checked><span>أرقام عربية ← إنجليزية<small>جوّه النصوص كمان، مش الأرقام بس</small></span></label>
+    <label class="check"><input type="checkbox" id="oHeader" checked><span>الصف الأول عناوين<small>مش بيتنضّف ولا بيتحسب في التكرار</small></span></label>
+    <label class="check"><input type="checkbox" id="oCols"><span>شيل الأعمدة الفاضية<small>العمود اللي مفيهوش أي قيمة بيتشال</small></span></label>
+  </div>
+  <div class="row2 mt">
+    <div class="field mb0">
+      <label class="lbl" for="dateOrder">التاريخ في ملفك مكتوب إزاي؟</label>
+      <select class="sel" id="dateOrder">
+        <option value="dmy">يوم/شهر/سنة — 12/03/2026</option>
+        <option value="mdy">شهر/يوم/سنة — 03/12/2026</option>
+      </select>
+    </div>
+    <div class="field mb0">
+      <label class="lbl" for="dateFmt">عايز التاريخ يطلع إزاي؟</label>
+      <select class="sel" id="dateFmt">
+        <option value="iso">2026-03-12 (الأفضل للفلترة)</option>
+        <option value="dmy">12/03/2026</option>
+      </select>
+    </div>
+  </div>
+  <div class="toolbar">
+    <button type="button" class="btn" id="run">نظّف الملف</button>
+    <button type="button" class="btn btn-ghost" id="reset">ملف تاني</button>
+  </div>
+  <div class="note" id="errNote" hidden></div>
+</section>
+
+<section class="card" id="outCard" hidden>
+  <div class="card-h">
+    <h2>3. النتيجة</h2>
+    <span class="lock-badge" data-locked-only hidden>نسخة تجريبية · أول ٢٠ صف</span>
+    <span class="lock-badge" data-pro-only hidden style="color:var(--ok);border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.08)">النسخة الكاملة</span>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span>صفوف قبل</span><b id="kBefore">0</b></div>
+    <div class="kpi cy"><span>صفوف بعد</span><b id="kAfter">0</b></div>
+    <div class="kpi warn"><span>فاضية اتشالت</span><b id="kEmpty">0</b></div>
+    <div class="kpi warn"><span>مكررة اتشالت</span><b id="kDup">0</b></div>
+  </div>
+  <div class="note" id="sumNote"></div>
+
+  <div class="card-h mt"><h3>معاينة البيانات النضيفة</h3><span class="muted" id="prevInfo"></span></div>
+  <div class="scroll"><table class="tbl" id="prevTable"></table></div>
+
+  <details class="mt" id="logBox">
+    <summary style="cursor:pointer;font-weight:700;color:var(--cyan2)">سجل التغييرات (إيه اللي اتغيّر بالظبط)</summary>
+    <div class="scroll" style="max-height:300px;margin-top:10px"><table class="tbl" id="logTable"></table></div>
+  </details>
+
+  <div class="note warn" data-locked-only hidden id="capNote">
+    <span>النسخة المجانية عرض بس: بتنضّف أول <b>٢٠ صف</b>، والتنزيل <b>CSV</b> بس، وسجل التغييرات مقصوص. النسخة الكاملة بتنضّف الملف كله وبتنزّله xlsx مع سجل التغييرات كامل. <a href="#buy" style="color:var(--cyan2)">النسخة الكاملة ←</a></span>
+  </div>
+
+  <div class="toolbar">
+    <button type="button" class="btn" id="dlXlsx">نزّل الملف النضيف (xlsx)</button>
+    <button type="button" class="btn btn-ghost" id="dlCsv">نزّل CSV</button>
+    <button type="button" class="btn btn-ghost" id="again">نظّف ملف تاني</button>
+  </div>
+  <div class="note warn" id="gateNote" hidden></div>
+</section>
+
+<section class="card" id="how">
+  <div class="card-h"><h2>إزاي تستخدمها</h2></div>
+  <ol class="steps">
+    <li><b>ارفع الملف:</b> اسحب الـ xlsx أو CSV في المربع، أو اضغط «جرّب بملف مثال» الأول عشان تشوف الأداة شغالة قبل ما ترفع بياناتك.</li>
+    <li><b>اختار التنضيف:</b> سيب كل الاختيارات زي ما هي لو مش متأكد. لو ملفك تاريخه شهر/يوم/سنة (زي ملفات أمريكية) غيّر الاختيار من «التاريخ في ملفك».</li>
+    <li><b>اضغط «نظّف الملف»:</b> هتشوف قبل/بعد، والصفحة بتوريك كل خلية اتغيّرت في سجل التغييرات، تقدر تراجعها قبل التنزيل.</li>
+    <li><b>نزّل:</b> زرار «نزّل الملف النضيف» بيعمل ملف xlsx جديد، والملف الأصلي بيفضل زي ما هو على جهازك.</li>
+  </ol>
+  <div class="note"><span><b>بياناتك فين؟</b> مفيش أي كود في الصفحة بيبعت الملف لأي مكان. القراءة والتنضيف بيتم في المتصفح، والتنزيل من جهازك مباشرة.</span></div>
+</section>
+
+<section class="card buy" id="buy">
+  <div class="buy-grid">
+    <div>
+      <span class="eyebrow">النسخة الكاملة</span>
+      <h2 style="margin-top:10px;font-size:23px">منضّف بيانات إكسل — بدون حدود</h2>
+      <div class="price"><b>149</b><span>ج.م — مرة واحدة، مش اشتراك</span></div>
+      <ul class="ticks">
+        <li>الملف كله من غير حد ٢٠ صف</li>
+        <li>سجل التغييرات كامل في ورقة جوّه الملف النضيف</li>
+        <li>توحيد التواريخ والأرقام على أي حجم ملف</li>
+        <li>تحديثات مجانية على الأداة</li>
+        <li>الكود بيوصلك على الإيميل بعد تأكيد التحويل</li>
+      </ul>
+      <div class="lic-form">
+        <input class="inp" id="licCode" placeholder="BAY-XXXX-XXXX" autocomplete="off" aria-label="كود التفعيل">
+        <button type="button" class="btn btn-ghost" id="licBtn">فعّل</button>
+      </div>
+      <div class="lic-msg" id="licMsg"></div>
+    </div>
+    <div>
+      <div class="pay-box">
+        <small>الدفع تحويل فودافون كاش</small>
+        <div class="wallet ltr">0104 267 8100</div>
+        <ol class="pay-steps">
+          <li>حوّل 149 ج.م على رقم المحفظة اللي فوق من تطبيق فودافون كاش.</li>
+          <li>ابعت صورة التحويل على الإيميل abdelalimw211@gmail.com واكتب «منضّف إكسل».</li>
+          <li>بعد التأكيد بيوصلك كود التفعيل على نفس الإيميل.</li>
+          <li>اكتب الكود في الخانة اللي جنبك، والأداة بتتفك على المتصفح ده.</li>
+        </ol>
+        <a class="btn btn-full mt" href="https://bayanaty-shop.deed.page/" target="_blank" rel="noopener">اشتري من المتجر</a>
+        <p class="hint mb0" style="text-align:center">سؤال أو إثبات تحويل: <a href="mailto:abdelalimw211@gmail.com" style="color:var(--cyan2)">abdelalimw211@gmail.com</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var FREE_ROWS = 20;
+  var matrix = null, fileName = 'ملف', wb = null, last = null, sheetName = '';
+
+  /* ---------- helpers ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toLatin(s) {
+    return String(s)
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+      .replace(/\u066B/g, '.');
+  }
+  function isDateFmt(z) {
+    if (!z) return false;
+    var s = String(z).replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '');
+    if (/^(general|@)$/i.test(s)) return false;
+    return /[ymd]/i.test(s);
+  }
+  function fmtDate(d, fmt) {
+    var y = d.getFullYear(), m = d.getMonth() + 1, dd = d.getDate();
+    var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+    if (fmt === 'dmy') return p(dd) + '/' + p(m) + '/' + y;
+    return y + '-' + p(m) + '-' + p(dd);
+  }
+  function cellText(v) {
+    if (v === null || v === undefined) return '';
+    if (v && v.date) return fmtDate(v.date, 'iso');
+    if (v instanceof Date) return fmtDate(v, 'iso');
+    return String(v);
+  }
+  var AR_MONTHS = { 'يناير': 1, 'فبراير': 2, 'مارس': 3, 'ابريل': 4, 'أبريل': 4, 'إبريل': 4, 'مايو': 5, 'يونيو': 6, 'يونيه': 6, 'يوليو': 7, 'يوليه': 7, 'اغسطس': 8, 'أغسطس': 8, 'سبتمبر': 9, 'اكتوبر': 10, 'أكتوبر': 10, 'نوفمبر': 11, 'ديسمبر': 12 };
+  function mkDate(y, m, d) {
+    if (!(y >= 1900 && y <= 2100) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return null;
+    var dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+    return dt;
+  }
+  function parseDate(s, order) {
+    if (!s) return null;
+    var t = String(s).replace(/[\u060C,]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!t || t.length > 26) return null;
+    var am = t.match(/^(\d{1,2})\s+([\u0600-\u06FF]+)\s+(\d{4})$/);
+    if (am && AR_MONTHS[am[2]]) return mkDate(+am[3], AR_MONTHS[am[2]], +am[1]);
+    var am2 = t.match(/^([\u0600-\u06FF]+)\s+(\d{1,2})\s+(\d{4})$/);
+    if (am2 && AR_MONTHS[am2[1]]) return mkDate(+am2[3], AR_MONTHS[am2[1]], +am2[2]);
+    var m = t.match(/^(\d{1,4})[\/\-.](\d{1,2})[\/\-.](\d{1,4})$/);
+    if (!m) return null;
+    var a = +m[1], b = +m[2], c = +m[3], y, mo, d;
+    if (m[1].length === 4) { y = a; mo = b; d = c; }
+    else if (m[3].length === 4 || m[3].length === 2) {
+      y = m[3].length === 2 ? 2000 + c : c;
+      if (order === 'mdy') { mo = a; d = b; } else { d = a; mo = b; }
+    } else return null;
+    return mkDate(y, mo, d);
+  }
+  function parseNum(s) {
+    var t = String(s).trim();
+    if (!t) return null;
+    t = t.replace(/(ج\.?\s?م|جنيه|EGP|ريال|ر\.?\s?س|درهم|د\.?\s?إ|\$|USD|SAR|AED)/gi, '').trim();
+    t = t.replace(/[\u066C\u060C,]/g, '').replace(/\s/g, '');
+    if (!/^[-+]?\d*\.?\d+$/.test(t)) return null;
+    /* متحوّلش أرقام الموبايل والأكواد: صفر في الأول أو ١٢ رقم أو أكتر */
+    if (/^[-+]?0\d/.test(t)) return null;
+    if (/^\d{12,}$/.test(t)) return null;
+    var n = Number(t);
+    return isFinite(n) ? n : null;
+  }
+  function colLabel(i, header) {
+    if (header && header[i]) return String(header[i]).slice(0, 24);
+    return 'عمود ' + (i + 1);
+  }
+
+  /* ---------- read sheet into matrix ---------- */
+  function buildMatrix(ws) {
+    var ref = ws['!ref'];
+    if (!ref) return [];
+    var range = XLSX.utils.decode_range(ref), out = [];
+    for (var R = range.s.r; R <= range.e.r; R++) {
+      var row = [];
+      for (var C = range.s.c; C <= range.e.c; C++) {
+        var cell = ws[XLSX.utils.encode_cell({ r: R, c: C })];
+        if (!cell || cell.v === null || cell.v === undefined || cell.v === '') { row.push(''); continue; }
+        if (cell.t === 'd' && cell.v instanceof Date) { row.push({ date: cell.v }); continue; }
+        if (cell.t === 'n' && isDateFmt(cell.z)) {
+          var d = XLSX.SSF.parse_date_code(cell.v);
+          if (d && d.y > 1900) { row.push({ date: new Date(d.y, d.m - 1, d.d) }); continue; }
+        }
+        if (cell.t === 'b') { row.push(cell.v ? 'TRUE' : 'FALSE'); continue; }
+        row.push(cell.v);
+      }
+      out.push(row);
+    }
+    return out;
+  }
+
+  /* ---------- clean one cell ---------- */
+  function cleanCell(v, o) {
+    if (v === '' || v === null || v === undefined) return { v: '', ch: false };
+    if (v && v.date) return { v: v, ch: false, date: true };
+    if (typeof v === 'number') return { v: v, ch: false };
+    var orig = String(v), s = orig, changed = false;
+    if (o.trim) {
+      var t = s.replace(/[\u200B-\u200F\uFEFF\u00AD]/g, '')
+        .replace(/[\u00A0\u2000-\u200A\u202F]/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+      if (t !== s) { s = t; changed = true; }
+    }
+    if (o.digits) {
+      var dl = toLatin(s);
+      if (dl !== s) { s = dl; changed = true; }
+    }
+    if (o.dates) {
+      var dt = parseDate(s, o.dateOrder);
+      if (dt) return { v: { date: dt }, ch: true, date: true, before: orig };
+    }
+    if (o.nums) {
+      var n = parseNum(s);
+      if (n !== null) {
+        if (String(n) !== s) return { v: n, ch: true, before: orig };
+        return { v: n, ch: changed, before: changed ? orig : null };
+      }
+    }
+    return { v: s, ch: changed, before: changed ? orig : null };
+  }
+
+  /* ---------- the pipeline ---------- */
+  function runClean() {
+    if (!matrix || !matrix.length) return;
+    var o = {
+      empty: $('#oEmpty').checked, dup: $('#oDup').checked, nums: $('#oNum').checked,
+      dates: $('#oDate').checked, trim: $('#oTrim').checked, digits: $('#oDigits').checked,
+      header: $('#oHeader').checked, cols: $('#oCols').checked,
+      dateOrder: $('#dateOrder').value
+    };
+    var rows = matrix.map(function (r) { return r.slice(); });
+    var header = null;
+    if (o.header && rows.length) header = rows.shift().map(cellText);
+    var width = header ? header.length : 0;
+    rows.forEach(function (r) { if (r.length > width) width = r.length; });
+
+    var stats = { before: rows.length, empty: 0, dup: 0, fixed: 0, cols: 0 };
+    var log = [], cleaned = [], seen = Object.create(null);
+    rows.forEach(function (row, ri) {
+      var out = [];
+      for (var ci = 0; ci < width; ci++) {
+        var res = cleanCell(row[ci] === undefined ? '' : row[ci], o);
+        out.push(res.v);
+        if (res.ch) {
+          stats.fixed++;
+          if (log.length < 500) log.push({ row: ri + (header ? 2 : 1), col: colLabel(ci, header), before: res.before == null ? '' : res.before, after: cellText(res.v) });
+        }
+      }
+      if (o.empty) {
+        var isEmpty = out.every(function (v) { return v === '' || v === null || v === undefined; });
+        if (isEmpty) { stats.empty++; return; }
+      }
+      if (o.dup) {
+        var key = out.map(function (v) { return (v && v.date) ? 'D' + v.date.getTime() : String(v); }).join('\u0001');
+        if (seen[key]) { stats.dup++; return; }
+        seen[key] = 1;
+      }
+      cleaned.push(out);
+    });
+
+    if (o.cols) {
+      var keep = [];
+      for (var ci2 = 0; ci2 < width; ci2++) {
+        var has = cleaned.some(function (r) { var v = r[ci2]; return !(v === '' || v === null || v === undefined); });
+        if (has) keep.push(ci2); else stats.cols++;
+      }
+      if (keep.length && keep.length < width) {
+        cleaned = cleaned.map(function (r) { return keep.map(function (i) { return r[i]; }); });
+        if (header) header = keep.map(function (i) { return header[i]; });
+        width = keep.length;
+      }
+    }
+
+    stats.after = cleaned.length;
+    last = { header: header, rows: cleaned, log: log, stats: stats, width: width };
+    render();
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    if (!last) return;
+    var pro = BAY.unlocked();
+    var cap = pro ? Infinity : FREE_ROWS;
+    var rows = last.rows.slice(0, cap);
+    var s = last.stats;
+
+    $('#outCard').hidden = false;
+    $('#kBefore').textContent = s.before;
+    $('#kAfter').textContent = s.after;
+    $('#kEmpty').textContent = s.empty;
+    $('#kDup').textContent = s.dup;
+
+    var bits = ['<span><b>' + s.fixed + '</b> خلية اتظبطت (أرقام، تواريخ، مسافات)' + (s.cols ? ' · <b>' + s.cols + '</b> عمود فاضي اتشال' : '') + '. راجع سجل التغييرات تحت قبل التنزيل.</span>'];
+    if (!pro && s.after > FREE_ROWS) bits.push('<span>النسخة المجانية بتنزّل أول ' + FREE_ROWS + ' صف من ' + s.after + '.</span>');
+    $('#sumNote').innerHTML = bits.join(' ');
+
+    var h = last.header || [];
+    var html = '<thead><tr><th>#</th>';
+    for (var c = 0; c < last.width; c++) html += '<th>' + esc(h[c] || ('عمود ' + (c + 1))) + '</th>';
+    html += '</tr></thead><tbody>';
+    rows.slice(0, 60).forEach(function (r, i) {
+      html += '<tr><td class="num">' + (i + 1) + '</td>';
+      for (var c2 = 0; c2 < last.width; c2++) {
+        var v = r[c2];
+        var txt = (v && v.date) ? fmtDate(v.date, $('#dateFmt').value) : (v === undefined ? '' : v);
+        html += '<td>' + esc(txt) + '</td>';
+      }
+      html += '</tr>';
+    });
+    html += '</tbody>';
+    $('#prevTable').innerHTML = html;
+    $('#prevInfo').textContent = rows.length + ' صف معروض من ' + s.after;
+
+    var lh = '<thead><tr><th>الصف</th><th>العمود</th><th>قبل</th><th>بعد</th></tr></thead><tbody>';
+    var logShown = pro ? last.log : last.log.slice(0, 5);
+    if (!last.log.length) lh += '<tr><td colspan="4" style="color:var(--muted)">مفيش تغييرات في الخلايا — الملف نضيف أصلاً.</td></tr>';
+    logShown.forEach(function (l) {
+      lh += '<tr><td class="num">' + l.row + '</td><td>' + esc(l.col) + '</td><td class="old">' + esc(l.before) + '</td><td class="new">' + esc(l.after) + '</td></tr>';
+    });
+    if (!pro && last.log.length > 5) lh += '<tr><td colspan="4" style="color:var(--muted)">السجل مقصوص في النسخة المجانية: معروض أول ٥ من ' + last.log.length + ' تغيير. <a href="#buy" style="color:var(--cyan2)">النسخة الكاملة ←</a></td></tr>';
+    lh += '</tbody>';
+    $('#logTable').innerHTML = lh;
+  }
+
+  /* ---------- output ---------- */
+  function buildSheet(rows, header) {
+    var aoa = [];
+    if (header) aoa.push(header.slice());
+    rows.forEach(function (r) {
+      aoa.push(r.map(function (v) { return (v && v.date) ? v.date : (v === undefined ? '' : v); }));
+    });
+    var ws = XLSX.utils.aoa_to_sheet(aoa, { cellDates: true });
+    var ref = ws['!ref'];
+    if (ref) {
+      var range = XLSX.utils.decode_range(ref);
+      for (var R = range.s.r; R <= range.e.r; R++) {
+        for (var C = range.s.c; C <= range.e.c; C++) {
+          var cell = ws[XLSX.utils.encode_cell({ r: R, c: C })];
+          if (cell && cell.t === 'd') cell.z = $('#dateFmt').value === 'dmy' ? 'dd/mm/yyyy' : 'yyyy-mm-dd';
+        }
+      }
+      ws['!cols'] = [];
+      var w = header ? header.length : (rows[0] ? rows[0].length : 0);
+      for (var i = 0; i < w; i++) ws['!cols'].push({ wch: 18 });
+    }
+    return ws;
+  }
+
+  function download(kind) {
+    if (!last) return;
+    var pro = BAY.unlocked();
+    if (kind === 'xlsx' && !pro) {
+      var g = $('#gateNote');
+      if (g) {
+        g.hidden = false;
+        g.innerHTML = '<span>تنزيل xlsx في النسخة الكاملة بس. المجاني بينزّل CSV لأول ٢٠ صف. <a href="#buy" style="color:var(--cyan2)">النسخة الكاملة ←</a></span>';
+        g.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+    var rows = pro ? last.rows : last.rows.slice(0, FREE_ROWS);
+    var name = fileName.replace(/[\\\/:*?"<>|]/g, '-') + ' - نضيف';
+    if (kind === 'csv') {
+      var lines = [];
+      var esc2 = function (v) {
+        var s = (v && v.date) ? fmtDate(v.date, 'dmy') : String(v == null ? '' : v);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      };
+      if (last.header) lines.push(last.header.map(esc2).join(','));
+      rows.forEach(function (r) { lines.push(r.map(esc2).join(',')); });
+      var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name + '.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      return;
+    }
+    var wbOut = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wbOut, buildSheet(rows, last.header), 'بيانات نظيفة');
+    if (last.log.length) {
+      var lh = [['الصف', 'العمود', 'قبل', 'بعد']];
+      last.log.forEach(function (l) { lh.push([l.row, l.col, l.before, l.after]); });
+      XLSX.utils.book_append_sheet(wbOut, XLSX.utils.aoa_to_sheet(lh), 'سجل التغييرات');
+    }
+    XLSX.writeFile(wbOut, name + '.xlsx');
+    if (!pro) BAY.freeAdd();
+  }
+
+  /* ---------- file loading ---------- */
+  function pickSheet(name) {
+    sheetName = name;
+    matrix = buildMatrix(wb.Sheets[name]);
+    while (matrix.length && matrix[matrix.length - 1].every(function (v) { return v === '' || v == null; })) matrix.pop();
+    $('#optsCard').hidden = false;
+    $('#outCard').hidden = true;
+    last = null;
+    var cols = matrix.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+    $('#fileInfo').textContent = 'الورقة: ' + name + ' · ' + matrix.length + ' صف · ' + cols + ' عمود';
+  }
+
+  function loadFile(file) {
+    fileName = file.name.replace(/\.[^.]+$/, '');
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        wb = XLSX.read(new Uint8Array(reader.result), { type: 'array', cellDates: true });
+      } catch (e) {
+        var n = $('#errNote'); n.hidden = false; n.className = 'note bad';
+        n.innerHTML = '<span>مش قادر أقرا الملف ده. اتأكد إنه ملف xlsx أو csv سليم، أو جرّب تصدّره من إكسل تاني.</span>';
+        return;
+      }
+      $('#errNote').hidden = true;
+      var names = wb.SheetNames;
+      var sel = $('#sheet');
+      sel.innerHTML = names.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('');
+      $('#sheetRow').hidden = names.length < 2;
+      pickSheet(names[0]);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function makeSample() {
+    var aoa = [
+      ['الاسم', 'الموبايل', 'المبلغ', 'التاريخ', 'المدينة', 'ملاحظات'],
+      ['  أحمد علي ', '01042678100', '١٢٠٠', '12/03/2026', 'القاهرة ', ''],
+      ['منى حسن', '01111111111', '2,500.00', '2026-04-05', 'الجيزة', 'عميل جديد'],
+      ['منى حسن', '01111111111', '2,500.00', '2026-04-05', 'الجيزة', 'عميل جديد'],
+      ['', '', '', '', '', ''],
+      ['كريم سمير', '01222222222', '١٬٥٠٠', '5/4/2026', ' الفيوم', '  متأخر  '],
+      ['سارة يوسف', '01333333333', '800 ج.م', '2026-05-11', 'أسوان', '']
+    ];
+    var ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['D2'] = { t: 'n', v: 46093, z: 'dd/mm/yyyy' };
+    var b = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(b, ws, 'بيانات');
+    wb = b;
+    fileName = 'ملف مثال';
+    $('#sheet').innerHTML = '<option>بيانات</option>';
+    $('#sheetRow').hidden = true;
+    pickSheet('بيانات');
+    runClean();
+    $('#outCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ---------- wiring ---------- */
+  var drop = $('#drop');
+  drop.addEventListener('click', function () { $('#file').click(); });
+  drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file').click(); } });
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) loadFile(f);
+  });
+  $('#file').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) loadFile(f);
+  });
+  $('#sheet').addEventListener('change', function (e) { pickSheet(e.target.value); });
+  $('#sample').addEventListener('click', makeSample);
+  $('#run').addEventListener('click', runClean);
+  $('#again').addEventListener('click', function () {
+    $('#optsCard').hidden = true; $('#outCard').hidden = true; $('#fileInfo').textContent = '';
+    $('#file').value = ''; matrix = null; last = null; wb = null;
+    $('#optsCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  $('#reset').addEventListener('click', function () { $('#again').click(); });
+  $('#dlXlsx').addEventListener('click', function () { download('xlsx'); });
+  $('#dlCsv').addEventListener('click', function () { download('csv'); });
+  document.addEventListener('bay:lic', function () { if (last) render(); });
+
+  var lb = $('#licBtn');
+  if (lb) lb.addEventListener('click', function () {
+    var box = $('#licMsg');
+    if (BAY.activate($('#licCode').value)) {
+      $('#licCode').value = '';
+      box.className = 'lic-msg ok';
+      box.textContent = 'تم التفعيل. الأداة بقت بدون حدود على المتصفح ده.';
+      document.body.classList.add('is-pro');
+      document.querySelectorAll('[data-pro-only]').forEach(function (el) { el.hidden = false; });
+      document.querySelectorAll('[data-locked-only]').forEach(function (el) { el.hidden = true; });
+      if (last) render();
+    } else {
+      box.className = 'lic-msg bad';
+      box.textContent = 'الكود مش صح. راجع الكود اللي وصلك على الإيميل، أو ابعته على abdelalimw211@gmail.com.';
+    }
+  });
+
+})();
+</script>
+<footer class="foot"><div class="wrap">
+  <div class="foot-links">
+    <a href="cleaner.html">منضّف إكسل</a>
+    <a href="invoice.html">مولّد فاتورة وعرض سعر</a>
+    <a href="pricing.html">حاسبة تكلفة وتسعير</a>
+    <a href="https://bayanaty-shop.deed.page/">المتجر</a>
+    <a href="https://bayanaty-shop.deed.page/payment.html">الدفع والتسليم</a>
+  </div>
+  <p class="foot-p">© بياناتي — أدوات بتشتغل في متصفحك. مفيش تسجيل دخول، ومفيش أي ملف بيطلع من جهازك.</p>
+</div></footer>
+</body>
+</html>
