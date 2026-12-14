@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة تكلفة وتسعير منتج — بياناتي</title>
+<meta name="description" content="احسب تكلفة منتجك الحقيقية وسعر البيع وسعر الجملة وسعر التاجر، مع تنبيه لو الهامش أقل من الحد الأدنى.">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1c31'/%3E%3Cpath d='M8 22V10h4.5c3 0 4.5 1.4 4.5 3.6 0 1.6-.8 2.6-2 3.1 1.6.4 2.6 1.6 2.6 3.3 0 2.3-1.7 3.9-4.8 3.9H8z' fill='%2338d6e8'/%3E%3Crect x='21' y='10' width='3' height='12' rx='1.5' fill='%238bf3ff'/%3E%3C/svg%3E">
+<meta property="og:title" content="حاسبة تكلفة وتسعير منتج — بياناتي">
+<meta property="og:description" content="احسب تكلفة منتجك الحقيقية وسعر البيع وسعر الجملة وسعر التاجر، مع تنبيه لو الهامش أقل من الحد الأدنى.">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --navy:#071322; --navy2:#0b1c31; --card:#0f2138; --card2:#12263f;
+  --line:rgba(125,185,225,.16); --cyan:#38d6e8; --cyan2:#8bf3ff;
+  --text:#eaf3fa; --muted:#9db3c7; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  --r:18px; --max:1080px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; padding:0 0 24px;
+  background:var(--navy); color:var(--text);
+  font-family:"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+  line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+.glow{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 480px at 85% -8%,rgba(56,214,232,.16),transparent 62%),
+    radial-gradient(700px 420px at 10% 4%,rgba(56,214,232,.07),transparent 60%);
+}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 18px}
+h1,h2,h3{line-height:1.35;margin:0}
+a{color:inherit}
+b,strong{font-weight:700}
+::selection{background:rgba(56,214,232,.3)}
+
+/* ---------- header ---------- */
+.hdr{position:sticky;top:0;z-index:20;background:rgba(7,19,34,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hdr-in{display:flex;align-items:center;gap:12px;height:62px}
+.brand{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:18px;text-decoration:none;letter-spacing:.2px}
+.logo{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:var(--cyan);
+  background:linear-gradient(145deg,rgba(56,214,232,.22),rgba(56,214,232,.06));border:1px solid rgba(56,214,232,.35)}
+.badge{font-size:11px;font-weight:700;color:var(--cyan);border:1px solid rgba(56,214,232,.35);
+  border-radius:999px;padding:1px 8px;background:rgba(56,214,232,.08);line-height:1.7}
+.nav{display:none;gap:20px;margin-inline-start:auto;font-size:14px;color:var(--muted)}
+.nav a{text-decoration:none}
+.nav a:hover{color:var(--cyan2)}
+.hdr-in > .btn{margin-inline-start:auto}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(180deg,var(--cyan),#1fbfd2);color:#04202a;font-weight:800;
+  font-size:16px;padding:12px 20px;border-radius:12px;border:0;cursor:pointer;white-space:nowrap;
+  text-decoration:none;transition:transform .12s ease,box-shadow .12s ease;font-family:inherit;
+  box-shadow:0 8px 22px rgba(56,214,232,.22)}
+.btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(56,214,232,.3)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid rgba(125,185,225,.35);box-shadow:none;font-weight:700}
+.btn-ghost:hover{background:rgba(125,185,225,.08);box-shadow:none}
+.btn-sm{padding:8px 14px;font-size:14px;border-radius:10px}
+.btn-lg{padding:15px 28px;font-size:17px}
+.btn-full{width:100%}
+
+/* ---------- hero ---------- */
+.hero{padding:30px 0 6px}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--cyan);
+  border:1px solid rgba(56,214,232,.3);background:rgba(56,214,232,.07);border-radius:999px;padding:4px 12px}
+.hero h1{font-size:clamp(25px,4.6vw,38px);margin:14px 0 10px;font-weight:800;letter-spacing:-.2px}
+.hero .lead{color:var(--muted);font-size:16px;max-width:70ch;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:rgba(125,185,225,.05)}
+.chip b{color:var(--text);font-weight:700}
+
+/* ---------- cards / sections ---------- */
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+  border-radius:var(--r);padding:18px;margin:16px 0;box-shadow:0 18px 40px rgba(0,0,0,.22)}
+.card-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.card-h h2,.card-h h3{font-size:19px;font-weight:800}
+.card-h .muted{color:var(--muted);font-size:13.5px;margin:0}
+.muted{color:var(--muted)}
+.sub{font-size:14px;color:var(--muted);margin:6px 0 0}
+.panel{background:rgba(7,19,34,.55);border:1px solid var(--line);border-radius:14px;padding:14px}
+.panel + .panel{margin-top:12px}
+.panel h3{font-size:15px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.panel h3 .n{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;font-size:12px;
+  background:rgba(56,214,232,.14);color:var(--cyan);border:1px solid rgba(56,214,232,.3)}
+
+/* ---------- form ---------- */
+.field{display:block;margin-bottom:10px}
+.lbl{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.inp,.sel,.txt{width:100%;background:rgba(7,19,34,.75);border:1px solid rgba(125,185,225,.22);color:var(--text);
+  border-radius:11px;padding:10px 12px;font-size:15px;font-family:inherit;line-height:1.5;transition:border-color .12s}
+.inp:focus,.sel:focus,.txt:focus{outline:0;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,214,232,.12)}
+.txt{min-height:70px;resize:vertical}
+.inp::placeholder,.txt::placeholder{color:#5f7a92}
+.sel{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(0% + 14px) 50%,calc(0% + 19px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-left:32px}
+.hint{font-size:12px;color:#7d95aa;margin-top:4px}
+.row2{display:grid;grid-template-columns:1fr;gap:0 12px}
+.row3{display:grid;grid-template-columns:1fr;gap:0 12px}
+.check{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;
+  background:rgba(7,19,34,.45);font-size:14px;cursor:pointer;margin-bottom:8px}
+.check input{margin:5px 0 0;accent-color:var(--cyan);width:17px;height:17px;flex:0 0 auto}
+.check span{color:var(--text)}
+.check small{display:block;color:var(--muted);font-size:12px;line-height:1.5}
+.opts{display:grid;grid-template-columns:1fr;gap:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.toolbar .btn{flex:1 1 160px}
+
+/* ---------- drop zone ---------- */
+.drop{display:grid;place-items:center;text-align:center;gap:6px;padding:26px 18px;border-radius:16px;
+  border:2px dashed rgba(56,214,232,.35);background:rgba(56,214,232,.05);cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--cyan);background:rgba(56,214,232,.11)}
+.drop svg{color:var(--cyan)}
+.drop b{font-size:16px}
+.drop small{color:var(--muted);font-size:13px}
+
+/* ---------- kpis ---------- */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.kpi{background:rgba(7,19,34,.6);border:1px solid var(--line);border-radius:13px;padding:11px 13px}
+.kpi span{display:block;font-size:12px;color:var(--muted)}
+.kpi b{display:block;font-size:20px;font-weight:800;margin-top:2px;letter-spacing:-.3px}
+.kpi.ok b{color:var(--ok)} .kpi.warn b{color:var(--warn)} .kpi.cy b{color:var(--cyan)}
+
+/* ---------- table ---------- */
+.scroll{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:12px;background:rgba(7,19,34,.6)}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;white-space:nowrap}
+table.tbl th,table.tbl td{padding:7px 10px;border-bottom:1px solid rgba(125,185,225,.1);text-align:right;vertical-align:top}
+table.tbl th{position:sticky;top:0;background:#0d2036;color:var(--cyan2);font-weight:700;font-size:12.5px;z-index:1}
+table.tbl tbody tr:hover{background:rgba(56,214,232,.05)}
+table.tbl td.num{font-variant-numeric:tabular-nums;color:#cfe6f5}
+table.tbl td.old{color:var(--bad);text-decoration:line-through;opacity:.85}
+table.tbl td.new{color:var(--ok)}
+.tbl-wrap{margin-top:12px}
+
+/* ---------- notes / alerts ---------- */
+.note{display:flex;gap:9px;align-items:flex-start;border-radius:12px;padding:11px 13px;font-size:13.5px;
+  border:1px solid rgba(56,214,232,.25);background:rgba(56,214,232,.07);color:#cfeaf5;margin-top:12px}
+.note.warn{border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.08);color:#fde9b8}
+.note.bad{border-color:rgba(248,113,113,.32);background:rgba(248,113,113,.08);color:#ffd5d5}
+.note.ok{border-color:rgba(74,222,128,.3);background:rgba(74,222,128,.08);color:#c9f7d8}
+.note b{color:#fff}
+.lock-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--warn);
+  border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.08);border-radius:999px;padding:3px 10px}
+
+/* ---------- steps ---------- */
+.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:11px}
+.steps li{counter-increment:s;position:relative;padding-inline-start:42px;color:#d6e6f2;font-size:14.5px}
+.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:1px;width:28px;height:28px;border-radius:9px;
+  display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--cyan);
+  background:rgba(56,214,232,.12);border:1px solid rgba(56,214,232,.3)}
+.steps li b{color:#fff}
+
+/* ---------- buy ---------- */
+.buy{position:relative;overflow:hidden}
+.buy::after{content:"";position:absolute;inset-inline-end:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(56,214,232,.18),transparent 70%);pointer-events:none}
+.buy-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.price{display:flex;align-items:baseline;gap:8px;margin:2px 0 6px}
+.price b{font-size:34px;font-weight:800;letter-spacing:-1px;color:#fff}
+.price span{color:var(--muted);font-size:14px}
+.ticks{list-style:none;padding:0;margin:0;display:grid;gap:7px;font-size:14px}
+.ticks li{position:relative;padding-inline-start:24px;color:#d6e6f2}
+.ticks li::before{content:"✓";position:absolute;inset-inline-start:0;color:var(--ok);font-weight:800}
+.lic-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lic-form .inp{flex:1 1 190px;letter-spacing:1px;text-transform:uppercase}
+.lic-msg{font-size:13px;margin-top:7px;min-height:20px}
+.lic-msg.ok{color:var(--ok)} .lic-msg.bad{color:var(--bad)}
+.pay-box{background:rgba(7,19,34,.6);border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:12px}
+.pay-box .wallet{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:20px;font-weight:800;letter-spacing:1px;color:var(--cyan2);direction:ltr;font-variant-numeric:tabular-nums}
+.pay-box small{color:var(--muted);font-size:12.5px;display:block}
+.pay-steps{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:13.5px;color:#d6e6f2}
+.pay-steps li{position:relative;padding-inline-start:18px}
+.pay-steps li::before{content:"•";position:absolute;inset-inline-start:4px;color:var(--cyan)}
+
+/* ---------- footer ---------- */
+.foot{border-top:1px solid var(--line);margin-top:26px;padding-top:18px}
+.foot-links{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:var(--muted)}
+.foot-links a{text-decoration:none}
+.foot-links a:hover{color:var(--cyan2)}
+.foot-p{font-size:12.5px;color:#6d869c;margin:10px 0 0}
+
+/* ---------- utilities ---------- */
+[hidden]{display:none !important}
+.ltr{direction:ltr;unicode-bidi:embed}
+.center{text-align:center}
+.mt{margin-top:12px} .mt0{margin-top:0} .mb0{margin-bottom:0}
+
+@media(min-width:620px){
+  .row2{grid-template-columns:1fr 1fr}
+  .row3{grid-template-columns:1fr 1fr 1fr}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .opts{grid-template-columns:1fr 1fr}
+}
+@media(min-width:820px){
+  .nav{display:flex}
+  .card{padding:24px}
+  .buy-grid{grid-template-columns:1.15fr .85fr}
+}
+@media print{
+  .hdr,.foot,.nav,.glow,.no-print,.hero{display:none !important}
+  body{background:#fff;color:#000}
+}
+
+</style>
+</head>
+<body data-product="pricing">
+<script>
+/* بياناتي — تفعيل النسخة الكاملة. الكود بيتفحص في المتصفح، مفيش أي اتصال بسيرفر. */
+(function () {
+  function cyrb53(str, seed) {
+    seed = seed || 0;
+    var h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+    for (var i = 0, ch; i < str.length; i++) {
+      ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097152 & h2) + h1;
+  }
+  var product = document.body.getAttribute('data-product') || '';
+  var KEY = 'bayanaty_lic_' + product;
+  var mem = false;
+
+  function store(v) {
+    try { localStorage.setItem(KEY, v); } catch (e) {}
+  }
+  function read() {
+    try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; }
+  }
+
+  window.BAY = {
+    product: product,
+    unlocked: function () { return mem || read(); },
+    normalize: function (raw) {
+      var c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (c.length === 11 && c.slice(0, 3) === 'BAY') c = c.slice(3);
+      return c;
+    },
+    check: function (raw) {
+      var code = window.BAY.normalize(raw);
+      if (code.length !== 8) return false;
+      return cyrb53('bayanaty|' + product + '|' + code) % 65536 === 0;
+    },
+    activate: function (raw) {
+      if (!window.BAY.check(raw)) return false;
+      mem = true;
+      store('1');
+      return true;
+    },
+    /* عدد الاستخدامات المجانية المتاحة قبل التفعيل */
+    freeUsed: function () {
+      try { return parseInt(localStorage.getItem('bayanaty_used_' + product) || '0', 10) || 0; } catch (e) { return 0; }
+    },
+    freeAdd: function () {
+      try { localStorage.setItem('bayanaty_used_' + product, String(window.BAY.freeUsed() + 1)); } catch (e) {}
+    }
+  };
+
+  /* ربط صندوق التفعيل الموجود في كل صفحة */
+  document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('licForm');
+    var input = document.getElementById('licCode');
+    var msg = document.getElementById('licMsg');
+    function paint() {
+      var on = window.BAY.unlocked();
+      document.body.classList.toggle('is-pro', on);
+      if (msg) {
+        msg.className = 'lic-msg ' + (on ? 'ok' : '');
+        msg.textContent = on ? 'النسخة الكاملة مفعّلة على المتصفح ده.' : '';
+      }
+      document.querySelectorAll('[data-pro-only]').forEach(function (el) {
+        el.hidden = on ? false : true;
+      });
+      document.querySelectorAll('[data-locked-only]').forEach(function (el) {
+        el.hidden = on ? true : false;
+      });
+      document.dispatchEvent(new CustomEvent('bay:lic'));
+    }
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (window.BAY.activate(input.value)) {
+          input.value = '';
+          paint();
+        } else if (msg) {
+          msg.className = 'lic-msg bad';
+          msg.textContent = 'الكود مش صح. راجع الكود اللي وصلك على واتساب، أو ابعتهولي تاني.';
+        }
+      });
+    }
+    paint();
+  });
+})();
+
+</script>
+<div class="glow"></div>
+<header class="hdr"><div class="wrap hdr-in">
+  <a class="brand" href="https://bayanaty-shop.deed.page/"><span class="logo" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M9 9v12"/></svg>
+  </span>بياناتي<span class="badge">أدوات</span></a>
+  <nav class="nav">
+    <a href="https://bayanaty-shop.deed.page/">المتجر</a>
+    <a href="#how">إزاي تستخدمها</a>
+    <a href="#buy">النسخة الكاملة</a>
+  </nav>
+  <a class="btn btn-sm" href="#buy">اشتري</a>
+</div></header>
+<style>
+.res{position:relative}
+.big-price{background:linear-gradient(160deg,rgba(56,214,232,.16),rgba(56,214,232,.04));border:1px solid rgba(56,214,232,.35);
+  border-radius:16px;padding:16px 18px;text-align:center}
+.big-price small{display:block;font-size:13px;color:var(--cyan2);font-weight:700;letter-spacing:.3px}
+.big-price b{display:block;font-size:clamp(34px,7vw,46px);font-weight:800;letter-spacing:-1.5px;line-height:1.2;color:#fff}
+.big-price span{font-size:13px;color:var(--muted)}
+.tiers{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.tier{background:rgba(7,19,34,.6);border:1px solid var(--line);border-radius:13px;padding:11px 13px}
+.tier small{display:block;font-size:12px;color:var(--muted)}
+.tier b{display:block;font-size:22px;font-weight:800;letter-spacing:-.4px}
+.tier i{font-style:normal;font-size:12px;color:var(--muted)}
+.tier.warn{border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.07)}
+.tier.bad{border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.07)}
+.bar{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:10px 0 8px;border:1px solid var(--line)}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:5px}
+.legend b{color:var(--text);font-variant-numeric:tabular-nums}
+.kv{display:grid;gap:6px;font-size:13.5px;margin-top:10px}
+.kv div{display:flex;justify-content:space-between;gap:12px;color:#d6e6f2;border-bottom:1px dashed rgba(125,185,225,.12);padding-bottom:5px}
+.kv div:last-child{border:0}
+.kv span:last-child{font-variant-numeric:tabular-nums;font-weight:700;color:#fff}
+.saved{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.saved .s-item{display:flex;align-items:center;gap:8px;font-size:12.5px;background:rgba(7,19,34,.6);
+  border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 12px}
+.saved .s-item button{background:transparent;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:0 4px}
+.saved .s-item button.load{color:var(--cyan2);font-weight:700}
+#printArea{display:none}
+.sheet-paper{background:#fff;color:#0d1b2a;padding:24px;font-size:12.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet-paper h2{color:#071322;font-size:18px;margin:0 0 4px}
+.sheet-paper table{width:100%;border-collapse:collapse;margin-top:12px}
+.sheet-paper th{background:#071322;color:#fff;padding:7px 9px;text-align:right;font-size:11.5px}
+.sheet-paper td{padding:6px 9px;border-bottom:1px solid #e6edf3}
+.sheet-paper .n{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media print{
+  html,body{background:#fff !important;margin:0;padding:0}
+  body > *:not(#printArea){display:none !important}
+  #printArea{display:block !important}
+  @page{size:A4;margin:12mm}
+}
+@media(min-width:620px){.tiers{grid-template-columns:1fr 1fr 1fr}}
+@media(min-width:900px){
+  .res-col{position:sticky;top:76px}
+}
+</style>
+
+<main class="wrap">
+
+<section class="hero">
+  <span class="eyebrow">مجاني التجربة · بيشتغل في المتصفح</span>
+  <h1>اعرف تكلفتك الحقيقية وسعر البيع الصح</h1>
+  <p class="lead">تحط تكلفة الخامات والشغل والمصاريف والهالك، وتحدد الهامش اللي عايزه — والحاسبة تطلعلك سعر البيع، وسعر الجملة، وسعر التاجر، وربحك في كل حالة، وتنبّهك لو الهامش نزل تحت الحد اللي اخترته.</p>
+  <div class="chips">
+    <span class="chip">تكلفة الوحدة كاملة</span>
+    <span class="chip">جملة وتاجر</span>
+    <span class="chip">نقطة التعادل</span>
+    <span class="chip">تنبيه <b>الهامش المنخفض</b></span>
+  </div>
+</section>
+
+<div class="row2" style="align-items:start">
+<div>
+
+<section class="card no-print">
+  <div class="card-h"><h2>1. تكاليف الوحدة</h2><span class="muted">كل الأرقام بالجنيه للوحدة الواحدة</span></div>
+  <div class="row2">
+    <div class="field"><label class="lbl" for="iName">اسم المنتج</label><input class="inp" id="iName" placeholder="مثال: عبوة زيت ٥٠٠ مل"></div>
+    <div class="field"><label class="lbl" for="iMat">تكلفة الخامات</label><input class="inp ltr" id="iMat" type="number" min="0" step="0.01" value="45"></div>
+  </div>
+  <div class="row2">
+    <div class="field"><label class="lbl" for="iLab">تكلفة الشغل / التصنيع</label><input class="inp ltr" id="iLab" type="number" min="0" step="0.01" value="12"></div>
+    <div class="field"><label class="lbl" for="iPack">التغليف</label><input class="inp ltr" id="iPack" type="number" min="0" step="0.01" value="3"></div>
+  </div>
+  <div class="row2">
+    <div class="field"><label class="lbl" for="iShip">شحن للعميل (اختياري)</label><input class="inp ltr" id="iShip" type="number" min="0" step="0.01" value="15"></div>
+    <div class="field"><label class="lbl" for="iWaste">نسبة الهالك %</label><input class="inp ltr" id="iWaste" type="number" min="0" max="80" step="0.1" value="5"></div>
+  </div>
+  <div class="hint">الهالك بيتحسب على (الخامات + الشغل). لو بتفقد ٥% من الخامة في التصنيع اكتب 5.</div>
+</section>
+
+<section class="card no-print">
+  <div class="card-h"><h2>2. المصاريف الثابتة</h2><span class="muted">بتتوزّع على عدد الوحدات اللي بتبيعها في الشهر</span></div>
+  <div class="row2">
+    <div class="field mb0"><label class="lbl" for="iFixed">مصاريف ثابتة في الشهر</label><input class="inp ltr" id="iFixed" type="number" min="0" step="1" value="6000">
+      <div class="hint">إيجار، كهربا، نت، مواصلات، مرتب ثابت</div>
+    </div>
+    <div class="field mb0"><label class="lbl" for="iUnits">عدد الوحدات المتوقع بيعه شهريًا</label><input class="inp ltr" id="iUnits" type="number" min="0" step="1" value="400"></div>
+  </div>
+</section>
+
+<section class="card no-print">
+  <div class="card-h"><h2>3. هامش الربح</h2></div>
+  <div class="row2">
+    <div class="field"><label class="lbl" for="iMargin">هامش الربح المستهدف %</label><input class="inp ltr" id="iMargin" type="number" min="0" max="95" step="1" value="30">
+      <div class="hint">نسبة من سعر البيع، مش من التكلفة</div>
+    </div>
+    <div class="field"><label class="lbl" for="iComm">عمولة البيع / التحصيل %</label><input class="inp ltr" id="iComm" type="number" min="0" max="50" step="0.5" value="3">
+      <div class="hint">منصة، محفظة، أو وسيط بياخد نسبة</div>
+    </div>
+  </div>
+  <div class="row3">
+    <div class="field mb0"><label class="lbl" for="iMin">أقل هامش مقبول %</label><input class="inp ltr" id="iMin" type="number" min="0" max="95" step="1" value="12"></div>
+    <div class="field mb0"><label class="lbl" for="iWhole">خصم الجملة %</label><input class="inp ltr" id="iWhole" type="number" min="0" max="80" step="1" value="20"></div>
+    <div class="field mb0"><label class="lbl" for="iTrader">خصم التاجر %</label><input class="inp ltr" id="iTrader" type="number" min="0" max="85" step="1" value="35"></div>
+  </div>
+  <div class="row2 mt">
+    <div class="field mb0"><label class="lbl" for="iRound">تقريب سعر البيع</label>
+      <select class="sel" id="iRound"><option value="0">من غير تقريب</option><option value="5">لأقرب ٥ جنيه</option><option value="10">لأقرب ١٠ جنيه</option><option value="25">لأقرب ٢٥ جنيه</option></select>
+    </div>
+    <div class="field mb0"><label class="lbl" for="iCur">العملة</label><select class="sel" id="iCur"><option>ج.م</option><option>ر.س</option><option>د.إ</option><option>$</option></select></div>
+  </div>
+</section>
+
+</div>
+<div class="res-col">
+
+<section class="card res">
+  <div class="card-h"><h2>النتيجة</h2><span class="muted" id="resName"></span></div>
+  <div class="big-price">
+    <small>سعر البيع المقترح</small>
+    <b id="oPrice">0</b>
+    <span id="oPriceSub">ج.م للوحدة</span>
+  </div>
+  <div class="tiers">
+    <div class="tier" id="tWhole"><small>سعر الجملة</small><b id="oWhole">0</b><i id="oWholeM">هامش —</i></div>
+    <div class="tier" id="tTrader"><small>سعر الجملة للتاجر</small><b id="oTrader">0</b><i id="oTraderM">هامش —</i></div>
+    <div class="tier"><small>تكلفة الوحدة</small><b id="oCost">0</b><i>شاملة الثابت والهالك</i></div>
+  </div>
+  <div id="alerts"></div>
+  <div class="kv">
+    <div><span>ربح الوحدة (بعد العمولة)</span><span id="oProfit">0</span></div>
+    <div><span>الهامش الفعلي</span><span id="oMargin">0%</span></div>
+    <div><span>ربح الشهر المتوقع</span><span id="oMonth">0</span></div>
+    <div><span>نقطة التعادل</span><span id="oBreak">—</span></div>
+  </div>
+  <div class="card-h mt"><h3>تكلفة الوحدة بتتكوّن من إيه</h3></div>
+  <div class="bar" id="oBar"></div>
+  <div class="legend" id="oLegend"></div>
+  <div class="toolbar">
+    <button type="button" class="btn btn-ghost btn-sm" id="copyBtn">انسخ ملخص للتاجر</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="saveBtn">احفظ المنتج</button>
+  </div>
+  <div class="note" id="gateNote" hidden></div>
+  <div id="savedWrap" hidden>
+    <div class="card-h mt"><h3>منتجات محفوظة</h3></div>
+    <div class="saved" id="savedList"></div>
+    <div class="toolbar"><button type="button" class="btn btn-ghost btn-sm" id="printBtn">اطبع ورقة الأسعار</button></div>
+  </div>
+</section>
+
+</div>
+</div>
+
+<section class="card no-print">
+  <div class="card-h"><h2>جرّب على منتجك</h2><span class="muted">الأرقام اللي فوق مثال — غيّرها بأرقامك وشوف السعر بيتحرك</span></div>
+  <div class="note"><span><b>إزاي تستخدم الأرقام دي؟</b> لو سعر الجملة أو سعر التاجر طلع عليهم تنبيه أصفر، معناها إنك لو بعت بالسعر ده هتطلع تحت الحد الأدنى للربح — قلّل خصم التاجر أو ارفع سعر البيع شوية، وشوف الفرق في الربح.</span></div>
+</section>
+
+<section class="card" id="how">
+  <div class="card-h"><h2>إزاي تستخدمها</h2></div>
+  <ol class="steps">
+    <li><b>اكتب تكاليف الوحدة:</b> الخامات والشغل والتغليف والشحن. لو بتشتري جاهز، الخامات هي سعر الشراء والشغل صفر.</li>
+    <li><b>وزّع المصاريف الثابتة:</b> اكتب مصاريفك الشهرية وعدد الوحدات اللي متوقع تبيعها — الحاسبة بتحسب نصيب الوحدة من الثابت.</li>
+    <li><b>حدد الهامش:</b> الهامش بيتحسب من سعر البيع (مش من التكلفة). ٣٠% معناها إن ٣٠% من كل جنيه بتبيعه ربح.</li>
+    <li><b>راجع التنبيهات:</b> لو التاجر أو الجملة طلعوا تحت الحد الأدنى، عدّل الخصم أو السعر. واحفظ المنتج عشان تقارن أو تطبع ورقة أسعار.</li>
+  </ol>
+  <div class="note"><span><b>ملاحظة:</b> الحاسبة بتشتغل على التكلفة والهامش بس — مش بتحسب ضريبة القيمة المضافة على البيع. لو بتضيف ١٤% ضريبة على الفاتورة، ارفع سعر البيع بنفس النسبة أو اعتبر الضريبة برة الحساب.</span></div>
+</section>
+
+<section class="card buy" id="buy">
+  <div class="buy-grid">
+    <div>
+      <span class="eyebrow">النسخة الكاملة</span>
+      <h2 style="margin-top:10px;font-size:23px">حاسبة التكلفة والتسعير — بدون حدود</h2>
+      <div class="price"><b>149</b><span>ج.م — مرة واحدة، مش اشتراك</span></div>
+      <ul class="ticks">
+        <li>حفظ منتجات غير محدود (المجاني ٣ منتجات)</li>
+        <li>ورقة أسعار جاهزة للطباعة أو التصدير للتاجر</li>
+        <li>مقارنة المنتجات المحفوظة في جدول واحد</li>
+        <li>تحديثات مجانية على الأداة</li>
+        <li>الكود بيوصلك على واتساب بعد تأكيد التحويل</li>
+      </ul>
+      <div class="lic-form">
+        <input class="inp" id="licCode" placeholder="BAY-XXXX-XXXX" autocomplete="off" aria-label="كود التفعيل">
+        <button type="button" class="btn btn-ghost" id="licBtn">فعّل</button>
+      </div>
+      <div class="lic-msg" id="licMsg"></div>
+    </div>
+    <div>
+      <div class="pay-box">
+        <small>الدفع تحويل فودافون كاش</small>
+        <div class="wallet ltr">0104 267 8100</div>
+        <ol class="pay-steps">
+          <li>حوّل 149 ج.م على رقم المحفظة اللي فوق من تطبيق فودافون كاش.</li>
+          <li>ابعت صورة التحويل على واتساب واكتب «حاسبة تسعير».</li>
+          <li>بعد التأكيد بيوصلك كود التفعيل على نفس المحادثة.</li>
+          <li>اكتب الكود في الخانة اللي جنبك، والأداة بتتفك على المتصفح ده.</li>
+        </ol>
+        <a class="btn btn-full mt wa" data-msg="عايز النسخة الكاملة من حاسبة التكلفة والتسعير (149 ج.م) — بياناتي" href="#" target="_blank" rel="noopener">اطلب على واتساب</a>
+        <p class="hint mb0" style="text-align:center">أو اشتري من المتجر: <a href="https://bayanaty-shop.deed.page/" style="color:var(--cyan2)">bayanaty-shop.deed.page</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div id="printArea" aria-hidden="true"></div>
+
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var FREE_PRODUCTS = 3;
+  var SK = 'bayanaty_pricing_saved';
+
+  function num(id) { var v = Number($(id).value); return isFinite(v) ? v : 0; }
+  function fmt(n, dec) {
+    n = Number(n) || 0;
+    return n.toLocaleString('en-US', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
+  }
+  function money(n) { return fmt(n, n % 1 ? 2 : 0); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pct(n, dec) { return '<bdi dir="ltr">' + fmt(n, dec == null ? 1 : dec) + '%</bdi>'; }
+  function mny(n) { return '<bdi dir="ltr">' + money(n) + '</bdi>'; }
+  function roundUp(n, step) {
+    if (!step) return n;
+    return Math.ceil(n / step) * step;
+  }
+  function savedList() {
+    try { return JSON.parse(localStorage.getItem(SK) || '[]'); } catch (e) { return []; }
+  }
+  function setSaved(a) {
+    try { localStorage.setItem(SK, JSON.stringify(a)); } catch (e) {}
+  }
+
+  function calc() {
+    var mat = num('#iMat'), lab = num('#iLab'), pack = num('#iPack'), ship = num('#iShip');
+    var waste = (mat + lab) * num('#iWaste') / 100;
+    var fixed = num('#iFixed'), units = num('#iUnits');
+    var fixedPer = units > 0 ? fixed / units : 0;
+    var varCost = mat + lab + pack + ship + waste;
+    var cost = varCost + fixedPer;
+    var margin = num('#iMargin'), comm = num('#iComm');
+    var denom = 1 - (margin + comm) / 100;
+    var ok = denom > 0.05;
+    var price = ok ? cost / denom : 0;
+    var step = Number($('#iRound').value) || 0;
+    if (ok) price = roundUp(price, step);
+    var commVal = price * comm / 100;
+    var profit = price - cost - commVal;
+    var actualMargin = price ? profit / price * 100 : 0;
+
+    var wd = num('#iWhole'), td = num('#iTrader');
+    var whole = price * (1 - wd / 100);
+    var wholeProfit = whole - cost - whole * comm / 100;
+    var wholeMargin = whole ? wholeProfit / whole * 100 : 0;
+    var trader = price * (1 - td / 100);
+    var traderProfit = trader - cost - trader * comm / 100;
+    var traderMargin = trader ? traderProfit / trader * 100 : 0;
+
+    var unitContrib = price - commVal - varCost;
+    var breakEven = unitContrib > 0 ? fixed / unitContrib : 0;
+    var monthProfit = profit * units;
+
+    return {
+      mat: mat, lab: lab, pack: pack, ship: ship, waste: waste, fixedPer: fixedPer,
+      cost: cost, varCost: varCost, price: price, profit: profit, actualMargin: actualMargin,
+      whole: whole, wholeProfit: wholeProfit, wholeMargin: wholeMargin,
+      trader: trader, traderProfit: traderProfit, traderMargin: traderMargin,
+      breakEven: breakEven, monthProfit: monthProfit, ok: ok, units: units, fixed: fixed,
+      minMargin: num('#iMin'), comm: comm, margin: margin
+    };
+  }
+
+  var SEG = [
+    { k: 'mat', label: 'خامات', c: '#38d6e8' },
+    { k: 'lab', label: 'شغل', c: '#2bb3c9' },
+    { k: 'pack', label: 'تغليف', c: '#7ee7f5' },
+    { k: 'ship', label: 'شحن', c: '#9db3c7' },
+    { k: 'waste', label: 'هالك', c: '#fbbf24' },
+    { k: 'fixedPer', label: 'مصاريف ثابتة', c: '#8b7cf6' }
+  ];
+
+  function paint() {
+    var r = calc();
+    var cur = $('#iCur').value;
+    $('#resName').textContent = $('#iName').value ? '· ' + $('#iName').value : '';
+    $('#oPrice').textContent = money(r.price);
+    $('#oPriceSub').textContent = cur + ' للوحدة' + (r.units ? ' · ربح ' + money(r.profit) + ' للوحدة' : '');
+    $('#oWhole').textContent = money(r.whole);
+    $('#oTrader').textContent = money(r.trader);
+    $('#oCost').textContent = money(r.cost);
+    $('#oWholeM').innerHTML = 'هامش ' + pct(r.wholeMargin) + ' · ربح ' + mny(r.wholeProfit);
+    $('#oTraderM').innerHTML = 'هامش ' + pct(r.traderMargin) + ' · ربح ' + mny(r.traderProfit);
+    $('#oProfit').textContent = money(r.profit) + ' ' + cur;
+    $('#oMargin').textContent = fmt(r.actualMargin, 1) + '%';
+    $('#oMonth').innerHTML = r.units ? mny(r.monthProfit) + ' ' + cur : '—';
+    $('#oBreak').textContent = r.breakEven ? fmt(Math.ceil(r.breakEven), 0) + ' وحدة/شهر' : 'مش بيتعادل';
+
+    var wClass = function (m) { return m < r.minMargin ? (m < 0 ? 'tier bad' : 'tier warn') : 'tier'; };
+    $('#tWhole').className = wClass(r.wholeMargin);
+    $('#tTrader').className = wClass(r.traderMargin);
+
+    /* alerts */
+    var a = [];
+    if (!r.ok) a.push(['bad', 'الهامش + العمولة وصلوا ١٠٠% أو أكتر — مفيش سعر بيع ممكن يغطيهم. قلّل الهامش المستهدف أو العمولة.']);
+    if (r.ok && r.price < r.cost) a.push(['bad', 'سعر البيع أقل من تكلفة الوحدة!']);
+    if (r.ok && r.wholeMargin < r.minMargin) a.push(['warn', 'سعر الجملة هامشه <b>' + pct(r.wholeMargin) + '</b> — أقل من الحد الأدنى (' + pct(r.minMargin, 0) + '). قلّل خصم الجملة أو ارفع سعر البيع.']);
+    if (r.ok && r.traderMargin < r.minMargin) a.push(['warn', 'سعر التاجر هامشه <b>' + pct(r.traderMargin) + '</b> — أقل من الحد الأدنى (' + pct(r.minMargin, 0) + '). ده أقل سعر تقدر تبيع بيه للتاجر من غير ما تخسر.' + (r.traderProfit < 0 ? ' <b>وبالسعر ده انت خسران ' + mny(-r.traderProfit) + ' في كل وحدة.</b>' : '')]);
+    if (!r.units) a.push(['warn', 'مكتبتش عدد الوحدات الشهرية، فالمصاريف الثابتة مش متوزّعة على التكلفة.']);
+    if (r.ok && !a.length) a.push(['ok', 'الأسعار كلها فوق الحد الأدنى للربح. اطمن وبع.']);
+    $('#alerts').innerHTML = a.map(function (x) {
+      return '<div class="note ' + (x[0] === 'warn' ? 'warn' : x[0] === 'bad' ? 'bad' : 'ok') + '"><span>' + x[1] + '</span></div>';
+    }).join('');
+
+    /* breakdown bar */
+    var total = r.cost || 1;
+    var bar = '', legend = '';
+    SEG.forEach(function (s) {
+      var v = r[s.k] || 0;
+      if (v <= 0) return;
+      var pct = Math.max(2, v / total * 100);
+      bar += '<span style="width:' + pct.toFixed(2) + '%;background:' + s.c + '" title="' + s.label + '"></span>';
+      legend += '<span><i style="background:' + s.c + '"></i>' + s.label + ' <b>' + money(v) + '</b></span>';
+    });
+    $('#oBar').innerHTML = bar || '<span style="width:100%;background:#22364d"></span>';
+    $('#oLegend').innerHTML = legend;
+
+    renderSaved();
+  }
+
+  function renderSaved() {
+    var arr = savedList();
+    var wrap = $('#savedWrap'), host = $('#savedList');
+    wrap.hidden = !arr.length;
+    host.innerHTML = '';
+    arr.forEach(function (p, i) {
+      var el = document.createElement('span');
+      el.className = 's-item';
+      el.innerHTML = '<button type="button" class="load" data-load="' + i + '">' + esc(p.name || 'منتج') + '</button>' +
+        '<b style="color:var(--cyan2)">' + money(p.price) + '</b>' +
+        '<button type="button" data-del="' + i + '" aria-label="امسح">×</button>';
+      host.appendChild(el);
+    });
+  }
+
+  function snapshot() {
+    var r = calc();
+    return {
+      name: $('#iName').value || 'منتج بدون اسم',
+      mat: num('#iMat'), lab: num('#iLab'), pack: num('#iPack'), ship: num('#iShip'),
+      waste: num('#iWaste'), fixed: num('#iFixed'), units: num('#iUnits'),
+      margin: num('#iMargin'), comm: num('#iComm'), min: num('#iMin'),
+      wholeD: num('#iWhole'), traderD: num('#iTrader'), round: $('#iRound').value, cur: $('#iCur').value,
+      price: r.price, whole: r.whole, trader: r.trader, cost: r.cost, profit: r.profit, marginActual: r.actualMargin
+    };
+  }
+
+  function restore(p) {
+    $('#iName').value = p.name || '';
+    $('#iMat').value = p.mat; $('#iLab').value = p.lab; $('#iPack').value = p.pack; $('#iShip').value = p.ship;
+    $('#iWaste').value = p.waste; $('#iFixed').value = p.fixed; $('#iUnits').value = p.units;
+    $('#iMargin').value = p.margin; $('#iComm').value = p.comm; $('#iMin').value = p.min;
+    $('#iWhole').value = p.wholeD; $('#iTrader').value = p.traderD;
+    $('#iRound').value = p.round || '0'; $('#iCur').value = p.cur || 'ج.م';
+    paint();
+  }
+
+  document.querySelectorAll('input,select').forEach(function (el) {
+    if (el.closest('#printArea')) return;
+    el.addEventListener('input', paint);
+    el.addEventListener('change', paint);
+  });
+
+  $('#copyBtn').addEventListener('click', function () {
+    var r = calc(), cur = $('#iCur').value, name = $('#iName').value || 'المنتج';
+    var t = 'قائمة أسعار: ' + name + '\n' +
+      'سعر البيع: ' + money(r.price) + ' ' + cur + '\n' +
+      'سعر الجملة: ' + money(r.whole) + ' ' + cur + '\n' +
+      'سعر الجملة للتاجر: ' + money(r.trader) + ' ' + cur + '\n' +
+      'الأسعار بالجنيه للوحدة، والتسليم والكميات بنتفق عليها.';
+    var done = function () {
+      var b = $('#copyBtn'), old = b.textContent;
+      b.textContent = 'اتنسخ ✓';
+      setTimeout(function () { b.textContent = old; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(done, function () { fb(t, done); });
+    } else fb(t, done);
+  });
+  function fb(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    ta.remove();
+  }
+
+  $('#saveBtn').addEventListener('click', function () {
+    var arr = savedList();
+    if (!BAY.unlocked() && arr.length >= FREE_PRODUCTS) {
+      var g = $('#gateNote');
+      g.hidden = false;
+      g.innerHTML = '<span>النسخة المجانية بتحفظ ' + FREE_PRODUCTS + ' منتجات. النسخة الكاملة بتحفظ عدد غير محدود وبتطبع ورقة أسعار. <a href="#buy" style="color:var(--cyan2)">النسخة الكاملة ←</a></span>';
+      g.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    arr.unshift(snapshot());
+    setSaved(arr);
+    renderSaved();
+    var b = $('#saveBtn'), old = b.textContent;
+    b.textContent = 'اتحفظ ✓';
+    setTimeout(function () { b.textContent = old; }, 1600);
+  });
+
+  $('#savedList').addEventListener('click', function (e) {
+    var l = e.target.closest('[data-load]'), d = e.target.closest('[data-del]');
+    if (l) {
+      var arr = savedList(), p = arr[+l.getAttribute('data-load')];
+      if (p) restore(p);
+    } else if (d) {
+      var a2 = savedList();
+      a2.splice(+d.getAttribute('data-del'), 1);
+      setSaved(a2); renderSaved();
+    }
+  });
+
+  $('#printBtn').addEventListener('click', function () {
+    var arr = savedList();
+    if (!BAY.unlocked()) {
+      var g = $('#gateNote');
+      g.hidden = false;
+      g.innerHTML = '<span>ورقة الأسعار للطباعة من مميزات النسخة الكاملة. <a href="#buy" style="color:var(--cyan2)">النسخة الكاملة ←</a></span>';
+      return;
+    }
+    var cur = $('#iCur').value;
+    var rows = arr.map(function (p) {
+      return '<tr><td>' + esc(p.name) + '</td><td class="n">' + money(p.cost) + '</td><td class="n"><b>' + money(p.price) + '</b></td><td class="n">' + money(p.whole) + '</td><td class="n">' + money(p.trader) + '</td><td class="n">' + fmt(p.marginActual, 1) + '%</td></tr>';
+    }).join('');
+    $('#printArea').innerHTML =
+      '<div class="sheet-paper"><h2>ورقة أسعار</h2>' +
+      '<div>العملة: ' + esc(cur) + ' · الأسعار للوحدة الواحدة</div>' +
+      '<table><thead><tr><th>المنتج</th><th>التكلفة</th><th>سعر البيع</th><th>الجملة</th><th>التاجر</th><th>الهامش</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<p style="margin-top:14px;font-size:11px;color:#4a6478">الأسعار سارية حسب الكميات ومواعيد التسليم المتفق عليها.</p></div>';
+    setTimeout(function () { window.print(); }, 60);
+  });
+
+  var lb = $('#licBtn');
+  if (lb) lb.addEventListener('click', function () {
+    var box = $('#licMsg');
+    if (BAY.activate($('#licCode').value)) {
+      $('#licCode').value = '';
+      box.className = 'lic-msg ok';
+      box.textContent = 'تم التفعيل. بقيت بدون حدود على المتصفح ده.';
+      document.body.classList.add('is-pro');
+      document.querySelectorAll('[data-pro-only]').forEach(function (el) { el.hidden = false; });
+      document.querySelectorAll('[data-locked-only]').forEach(function (el) { el.hidden = true; });
+      paint();
+    } else {
+      box.className = 'lic-msg bad';
+      box.textContent = 'الكود مش صح. راجع الكود اللي وصلك على واتساب، أو ابعتهولي تاني.';
+    }
+  });
+
+  document.querySelectorAll('a.wa').forEach(function (a) {
+    a.href = 'https://wa.me/201042678100?text=' + encodeURIComponent(a.getAttribute('data-msg') || '');
+  });
+
+  paint();
+})();
+</script>
+<footer class="foot"><div class="wrap">
+  <div class="foot-links">
+    <a href="cleaner.html">منضّف إكسل</a>
+    <a href="invoice.html">مولّد فاتورة وعرض سعر</a>
+    <a href="pricing.html">حاسبة تكلفة وتسعير</a>
+    <a href="https://bayanaty-shop.deed.page/">المتجر</a>
+    <a href="https://bayanaty-shop.deed.page/payment.html">الدفع والتسليم</a>
+  </div>
+  <p class="foot-p">© بياناتي — أدوات بتشتغل في متصفحك. مفيش تسجيل دخول، ومفيش أي ملف بيطلع من جهازك.</p>
+</div></footer>
+</body>
+</html>
